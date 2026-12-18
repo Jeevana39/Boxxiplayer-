@@ -10,38 +10,80 @@ header{position:sticky;top:0;background:#1a1a1a;padding:12px;display:flex;justif
 h2{margin:0;color:#ff3b5c}
 button{background:#ff3b5c;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-size:15px}
 button.grey{background:#333}
-input{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #444;background:#1a1a1a;color:#fff;font-size:16px}
+input,select{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #444;background:#1a1a1a;color:#fff;font-size:16px}
 .box{padding:14px;max-width:520px;margin:auto}
 .card{background:#1a1a1a;border-radius:12px;padding:10px;margin:14px 0}
-video{width:100%;border-radius:10px;background:#000}
+video,iframe{width:100%;border-radius:10px;background:#000;border:0}
+iframe{aspect-ratio:16/9}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 small{color:#aaa}
 .hidden{display:none}
 </style>
 </head>
 <body>
-<header><h2>Boxxiplayer</h2><button id="logoutBtn" class="grey hidden">Logout</button></header>
+<header><h2>Boxxiplayer</h2><div><button id="loginTopBtn" onclick="openLogin()">Login</button> <button id="logoutBtn" class="grey hidden">Logout</button></div></header>
 
-<div class="box" id="loginBox">
-<h3>Login karo</h3>
-<input id="name" placeholder="username (new Account)">
+<div class="box hidden" id="loginBox">
+<div id="choiceBox">
+<h3>Boxxiplayer me aao</h3>
+<button onclick="showForm('login')" style="width:100%">Login</button>
+<p></p>
+<button onclick="showForm('signup')" class="grey" style="width:100%">New Account</button>
+<p></p>
+<button onclick="closeLogin()" class="grey" style="width:100%">← Wapas Videos Dekho</button>
+</div>
+<div id="formBox" class="hidden">
+<h3 id="formTitle">Login karo</h3>
+<input id="name" class="hidden" placeholder="Username">
 <input id="email" type="email" placeholder="Email">
 <input id="pass" type="password" placeholder="Password">
-<button onclick="signup()" style="width:100%">New Account</button>
+<button id="loginBtn" onclick="login()" style="width:100%">Login</button>
 <p></p>
-<button onclick="login()" class="grey" style="width:100%">Login</button>
+<button id="googleBtn" onclick="googleLogin()" class="grey" style="width:100%">Google Login</button>
+<button id="signupBtn" onclick="signup()" class="hidden" style="width:100%">New Account Banao</button>
 <p></p>
-<button onclick="googleLogin()" class="grey" style="width:100%">Google Login</button>
+<button onclick="showChoice()" class="grey" style="width:100%">← Wapas</button>
+</div>
 <p id="msg"></p>
 </div>
 
-<div class="box hidden" id="appBox">
-<div class="row"><b id="myName"></b><button class="grey" onclick="editName()">Name change</button></div>
-<h3> Upload Video </h3>
+<div class="box" id="appBox">
+<div class="row hidden" id="userRow"><b id="myName"></b><button class="grey" onclick="editName()">Name change</button></div>
+<div id="uploadBox" class="hidden">
+<h3>1. Link Se Video Add Karo</h3>
 <input id="title" placeholder="Video title">
+<select id="platform">
+<option>YouTube</option>
+<option>Facebook</option>
+<option>TikTok</option>
+<option>Instagram</option>
+<option>Dailymotion</option>
+<option>Vimeo</option>
+<option>Dusri Link</option>
+</select>
+<input id="link" placeholder="Video ki link yaha chipkao">
+<select id="category">
+<option>Movie</option>
+<option>Animation</option>
+<option>Music</option>
+<option>Vlogs</option>
+<option>Gaming</option>
+</select>
+<button onclick="addLink()" style="width:100%">Link Se Add Karo</button>
+
+<h3>2. Mobile Se Upload Karo</h3>
+<input id="title2" placeholder="Video title">
+<select id="category2">
+<option>Movie</option>
+<option>Animation</option>
+<option>Music</option>
+<option>Vlogs</option>
+<option>Gaming</option>
+</select>
 <input id="file" type="file" accept="video/*">
-<button onclick="upload()" style="width:100%">Upload</button>
+<button onclick="upload()" class="grey" style="width:100%">Mobile Se Upload Karo</button>
 <p id="upMsg"></p>
+</div>
 <h3>Totle Videos</h3>
 <div id="feed">Loading......</div>
 </div>
@@ -58,6 +100,23 @@ const CLOUD="jr2xgkw9",PRESET="Boxxii";
 let me=null,myDisplayName="";
 const $=id=>document.getElementById(id);
 function showMsg(t){$("msg").innerText=t}
+function openLogin(){$("appBox").classList.add("hidden");$("loginBox").classList.remove("hidden");showChoice();}
+function closeLogin(){$("loginBox").classList.add("hidden");$("appBox").classList.remove("hidden");}
+function showForm(mode){
+ $("choiceBox").classList.add("hidden");
+ $("formBox").classList.remove("hidden");
+ $("name").classList.toggle("hidden",mode!=="signup");
+ $("signupBtn").classList.toggle("hidden",mode!=="signup");
+ $("loginBtn").classList.toggle("hidden",mode!=="login");
+ $("googleBtn").classList.toggle("hidden",mode!=="login");
+ $("formTitle").innerText=mode==="signup"?"New Account banao":"Login karo";
+ showMsg("");
+}
+function showChoice(){
+ $("formBox").classList.add("hidden");
+ $("choiceBox").classList.remove("hidden");
+ showMsg("");
+}
 async function saveUser(u,n){
  const ref=db.collection("users").doc(u.uid),snap=await ref.get();
  if(!snap.exists){await ref.set({name:n||u.displayName||u.email.split("@")[0],email:u.email});}
@@ -69,14 +128,41 @@ async function googleLogin(){try{await auth.signInWithPopup(new firebase.auth.Go
 $("logoutBtn").onclick=()=>auth.signOut();
 auth.onAuthStateChanged(async u=>{
  me=u;
- $("loginBox").classList.toggle("hidden",!!u);
- $("appBox").classList.toggle("hidden",!u);
+ $("loginTopBtn").classList.toggle("hidden",!!u);
  $("logoutBtn").classList.toggle("hidden",!u);
- if(u){await saveUser(u);loadFeed();}
+ $("userRow").classList.toggle("hidden",!u);
+ $("uploadBox").classList.toggle("hidden",!u);
+ if(u){closeLogin();await saveUser(u);}
+ loadFeed();
 });
 async function editName(){
  const n=prompt("New username",myDisplayName);if(!n)return;
  await db.collection("users").doc(me.uid).update({name:n});myDisplayName=n;$("myName").innerText="Namaste, "+n;
+}
+function makeEmbed(url){
+ let m;
+ if(m=url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{6,})/))
+  return "https://www.youtube.com/embed/"+m[1];
+ if(m=url.match(/tiktok\.com\/.*\/video\/(\d+)/))
+  return "https://www.tiktok.com/embed/v2/"+m[1];
+ if(m=url.match(/instagram\.com\/(?:p|reel|tv)\/([\w-]+)/))
+  return "https://www.instagram.com/p/"+m[1]+"/embed";
+ if(m=url.match(/dailymotion\.com\/video\/(\w+)/))
+  return "https://www.dailymotion.com/embed/video/"+m[1];
+ if(m=url.match(/vimeo\.com\/(\d+)/))
+  return "https://player.vimeo.com/video/"+m[1];
+ if(url.includes("facebook.com")||url.includes("fb.watch"))
+  return "https://www.facebook.com/plugins/video.php?href="+encodeURIComponent(url)+"&show_text=false";
+ return url;
+}
+async function addLink(){
+ let url=$("link").value.trim();
+ if(!url){$("upMsg").innerText="Pehle link chipkao";return;}
+ const embedUrl=makeEmbed(url);
+ try{
+  await db.collection("videos").add({uid:me.uid,name:myDisplayName,title:$("title").value.trim()||"Bina naam ki video",url:embedUrl,embed:embedUrl!==url,platform:$("platform").value,category:$("category").value,createdAt:Date.now()});
+  $("upMsg").innerText="Video add ho gayi! 🎉";$("title").value="";$("link").value="";
+ }catch(e){$("upMsg").innerText="Galti: "+e.message;}
 }
 async function upload(){
  const f=$("file").files[0];if(!f){$("upMsg").innerText="Pehle video chuno";return;}
@@ -85,8 +171,8 @@ async function upload(){
  try{
   const r=await fetch("https://api.cloudinary.com/v1_1/"+CLOUD+"/video/upload",{method:"POST",body:fd});
   const d=await r.json();if(!d.secure_url)throw new Error(d.error?d.error.message:"Upload fail");
-  await db.collection("videos").add({uid:me.uid,name:myDisplayName,title:$("title").value.trim()||"Bina naam ki video",url:d.secure_url,createdAt:Date.now()});
-  $("upMsg").innerText="Uploading done! 🎉";$("title").value="";$("file").value="";
+  await db.collection("videos").add({uid:me.uid,name:myDisplayName,title:$("title2").value.trim()||"Bina naam ki video",url:d.secure_url,embed:false,platform:"Mobile Upload",category:$("category2").value,createdAt:Date.now()});
+  $("upMsg").innerText="Uploading done! 🎉";$("title2").value="";$("file").value="";
  }catch(e){$("upMsg").innerText="Galti: "+e.message;}
 }
 function loadFeed(){
@@ -96,9 +182,13 @@ function loadFeed(){
   s.forEach(doc=>{
    const v=doc.data(),div=document.createElement("div");div.className="card";
    const canDelete=me&&(me.uid===v.uid||me.email===ADMIN);
-   div.innerHTML="<video controls src='"+v.url+"'></video><div class='row'><div><b></b><br><small></small></div>"+(canDelete?"<button class='grey'>Delete</button>":"")+"</div>";
+   const isEmbed=v.embed||v.url.includes("youtube.com/embed/");
+   const player=isEmbed
+     ? "<iframe src='"+v.url+"' allowfullscreen></iframe>"
+     : "<video controls src='"+v.url+"'></video>";
+   div.innerHTML=player+"<div class='row'><div><b></b><br><small></small></div>"+(canDelete?"<button class='grey'>Delete</button>":"")+"</div>";
    div.querySelector("b").innerText=v.title;
-   div.querySelector("small").innerText=v.name;
+   div.querySelector("small").innerText=v.name+(v.category?" • "+v.category:"")+(v.platform?" • "+v.platform:"");
    if(canDelete)div.querySelector("button").onclick=async()=>{if(confirm("Do you really want to delete the video? ?"))await db.collection("videos").doc(doc.id).delete();};
    $("feed").appendChild(div);
   });
