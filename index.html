@@ -42,23 +42,20 @@ nav button b{display:block;font-size:21px}
 <input id="search" placeholder="Video search karo" oninput="render()">
 </div>
 
-<!-- HOME -->
 <div id="homePage">
 <div class="chips" id="chips"></div>
+<h3 id="feedTitle" class="hidden" style="padding:0 14px">Feed • 1 minute se kam</h3>
 <div id="feed">Loading......</div>
 </div>
 
-<!-- SIMPLE PAGE -->
 <div id="simplePage" class="box hidden"><h3 id="simpleTitle"></h3><p id="simpleText"></p></div>
 
-<!-- UPLOAD -->
 <div id="uploadPage" class="box hidden">
 <h3>Video Dalo</h3>
 <div class="tabs">
 <button id="tabLink" class="main" onclick="uploadTab('link')">🔗 Link Wala</button>
 <button id="tabMobile" class="grey" onclick="uploadTab('mobile')">📱 Mobile Upload</button>
 </div>
-
 <div id="linkForm">
 <input id="title" placeholder="Video title">
 <select id="category">
@@ -69,7 +66,6 @@ nav button b{display:block;font-size:21px}
 <input id="link" placeholder="Video ki link yaha chipkao">
 <button class="main" onclick="addLink()">Link Se Add Karo</button>
 </div>
-
 <div id="mobileForm" class="hidden">
 <input id="title2" placeholder="Video title">
 <select id="category2">
@@ -81,10 +77,9 @@ nav button b{display:block;font-size:21px}
 <button class="main" onclick="upload()">Mobile Se Upload Karo</button>
 </div>
 <p id="upMsg"></p>
-<button class="grey" onclick="showPage('home')">← Wapas Videos Dekho</button>
+<button class="grey" onclick="showHome()">← Wapas Videos Dekho</button>
 </div>
 
-<!-- YOU -->
 <div id="youPage" class="box hidden">
 <div id="guestBox">
 <h3>Boxxiplayer me aao</h3>
@@ -104,7 +99,6 @@ nav button b{display:block;font-size:21px}
 </div>
 <p id="msg"></p>
 </div>
-
 <div id="userBox" class="hidden">
 <div class="info" style="padding:0">
 <div class="avatar" id="myAvatar">?</div>
@@ -117,9 +111,9 @@ nav button b{display:block;font-size:21px}
 </div>
 
 <nav>
-<button onclick="showPage('home')"><b>⌂</b>Home</button>
-<button onclick="simple('Shorts','Shorts jald aa raha hai bhai.')"><b>⚡</b>Shorts</button>
-<button onclick="simple('Subscriptions','Subscriptions jald aa raha hai bhai.')"><b>▦</b>Subscriptions</button>
+<button onclick="showHome()"><b>⌂</b>Home</button>
+<button onclick="showFeed()"><b>⚡</b>Feed</button>
+<button onclick="simple('Join','Join jald aa raha hai bhai.')"><b>▦</b>Join</button>
 <button onclick="showPage('you')"><b>◉</b>You</button>
 </nav>
 
@@ -132,13 +126,13 @@ firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
 const ADMIN="sonagoswami079@gmail.com";
 const CLOUD="jr2xgkw9",PRESET="Boxxii";
-let me=null,myDisplayName="",videos=[],cat="Sab";
+let me=null,myDisplayName="",videos=[],cat="Sab",feedMode=false;
 const $=id=>document.getElementById(id);
 
 ["Sab","Movie","Comedy","Gaming","Music","Animation","Vlogs"].forEach(c=>{
  const b=document.createElement("button");
  b.className="chip"+(c==="Sab"?" on":"");b.innerText=c;
- b.onclick=()=>{cat=c;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x.innerText===c));render();};
+ b.onclick=()=>{feedMode=false;cat=c;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x.innerText===c));render();};
  $("chips").appendChild(b);
 });
 
@@ -146,6 +140,8 @@ function showPage(p){
  ["homePage","simplePage","uploadPage","youPage"].forEach(id=>$(id).classList.add("hidden"));
  $(p+"Page").classList.remove("hidden");window.scrollTo(0,0);
 }
+function showHome(){feedMode=false;showPage("home");render();}
+function showFeed(){feedMode=true;showPage("home");render();}
 function simple(t,x){$("simpleTitle").innerText=t;$("simpleText").innerText=x;showPage("simple");}
 function toggleSearch(){$("searchBox").classList.toggle("hidden");$("search").focus();}
 function openUpload(){
@@ -216,14 +212,16 @@ async function upload(){
  try{
   const r=await fetch("https://api.cloudinary.com/v1_1/"+CLOUD+"/video/upload",{method:"POST",body:fd});
   const d=await r.json();if(!d.secure_url)throw new Error(d.error?d.error.message:"Upload fail");
-  await db.collection("videos").add({uid:me.uid,name:myDisplayName,title:$("title2").value.trim()||"Bina naam ki video",url:d.secure_url,embed:false,category:$("category2").value,createdAt:Date.now()});
+  await db.collection("videos").add({uid:me.uid,name:myDisplayName,title:$("title2").value.trim()||"Bina naam ki video",url:d.secure_url,embed:false,category:$("category2").value,duration:d.duration||0,createdAt:Date.now()});
   $("upMsg").innerText="Uploading done! 🎉";$("title2").value="";$("file").value="";$("category2").value="";
  }catch(e){$("upMsg").innerText="Galti: "+e.message;}
 }
 function render(){
+ $("chips").classList.toggle("hidden",feedMode);
+ $("feedTitle").classList.toggle("hidden",!feedMode);
  const q=($("search").value||"").toLowerCase();
- const list=videos.filter(v=>(cat==="Sab"||v.category===cat)&&((v.title||"").toLowerCase().includes(q)||(v.name||"").toLowerCase().includes(q)));
- if(!list.length){$("feed").innerHTML="<p style='padding:14px'>Yaha koi video nahi hai.</p>";return;}
+ const list=videos.filter(v=>(feedMode?(v.duration&&v.duration<60):(cat==="Sab"||v.category===cat))&&((v.title||"").toLowerCase().includes(q)||(v.name||"").toLowerCase().includes(q)));
+ if(!list.length){$("feed").innerHTML="<p style='padding:14px'>"+(feedMode?"Feed me abhi 1 minute se kam wali koi video nahi hai. Mobile se chhoti video upload karo, woh yaha dikhegi.":"Yaha koi video nahi hai.")+"</p>";return;}
  $("feed").innerHTML="";
  list.forEach(v=>{
   const div=document.createElement("div");div.className="card";
