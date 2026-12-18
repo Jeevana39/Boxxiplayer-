@@ -60,7 +60,7 @@ nav button b{display:block;font-size:21px}
 <div id="linkForm">
 <input id="title" placeholder="Video title">
 <select id="category">
-<option value="">Category chuno (optional)</option>
+<option value="">Select a Category  (optional)</option>
 <option>Movie</option><option>Comedy</option><option>Gaming</option>
 <option>Music</option><option>Animation</option><option>Vlogs</option>
 </select>
@@ -70,15 +70,15 @@ nav button b{display:block;font-size:21px}
 <div id="mobileForm" class="hidden">
 <input id="title2" placeholder="Video title">
 <select id="category2">
-<option value="">Category chuno (optional)</option>
+<option value="">Select a Category  (optional)</option>
 <option>Movie</option><option>Comedy</option><option>Gaming</option>
 <option>Music</option><option>Animation</option><option>Vlogs</option>
 </select>
 <input id="file" type="file" accept="video/*">
-<button class="main" onclick="upload()">Mobile Se Upload Karo</button>
+<button class="main" onclick="upload()">Mobile storage media Upload </button>
 </div>
 <p id="upMsg"></p>
-<button class="grey" onclick="showHome()">← Wapas Videos Dekho</button>
+<button class="grey" onclick="showHome()">← return to main menu</button>
 </div>
 
 <div id="youPage" class="box hidden">
@@ -89,14 +89,14 @@ nav button b{display:block;font-size:21px}
 <button class="grey" onclick="showForm('signup')">New Account</button>
 </div>
 <div id="formBox" class="hidden">
-<h3 id="formTitle">Login karo</h3>
+<h3 id="formTitle">Login your account</h3>
 <input id="name" class="hidden" placeholder="Username">
 <input id="email" type="email" placeholder="Email">
 <input id="pass" type="password" placeholder="Password">
 <button id="loginBtn" class="main" onclick="login()">Login</button><p></p>
 <button id="googleBtn" class="grey" onclick="googleLogin()">Google Login</button>
-<button id="signupBtn" class="main hidden" onclick="signup()">New Account Banao</button><p></p>
-<button class="grey" onclick="showChoice()">← Wapas</button>
+<button id="signupBtn" class="main hidden" onclick="signup()">create New account</button><p></p>
+<button class="grey" onclick="showChoice()">← return</button>
 </div>
 <p id="msg"></p>
 </div>
@@ -106,7 +106,7 @@ nav button b{display:block;font-size:21px}
 <div><b id="myName"></b><br><small id="myEmail"></small></div>
 </div><p></p>
 <button class="grey" onclick="editName()">Name change</button><p></p>
-<button class="main" onclick="openUpload()">＋ Video Upload Karo</button><p></p>
+<button class="main" onclick="openUpload()">＋ Video Upload </button><p></p>
 <button class="grey" onclick="auth.signOut()">Logout</button>
 </div>
 </div>
@@ -114,7 +114,7 @@ nav button b{display:block;font-size:21px}
 <nav>
 <button onclick="showHome()"><b>⌂</b>Home</button>
 <button onclick="showFeed()"><b>⚡</b>Feed</button>
-<button onclick="simple('Join','Join jald aa raha hai bhai.')"><b>▦</b>Join</button>
+<button onclick="simple('Join','coming soon .')"><b>▦</b>Join</button>
 <button onclick="showPage('you')"><b>◉</b>You</button>
 </nav>
 
@@ -130,9 +130,9 @@ const CLOUD="jr2xgkw9",PRESET="Boxxii";
 let me=null,myDisplayName="",videos=[],cat="Sab",feedMode=false;
 const $=id=>document.getElementById(id);
 
-["Sab","Movie","Comedy","Gaming","Music","Animation","Vlogs"].forEach(c=>{
+["all","Movie","Comedy","Gaming","Music","Animation","Vlogs"].forEach(c=>{
  const b=document.createElement("button");
- b.className="chip"+(c==="Sab"?" on":"");b.innerText=c;
+ b.className="chip"+(c==="all"?" on":"");b.innerText=c;
  b.onclick=()=>{feedMode=false;cat=c;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x.innerText===c));render();};
  $("chips").appendChild(b);
 });
@@ -146,7 +146,7 @@ function showFeed(){feedMode=true;showPage("home");render();}
 function simple(t,x){$("simpleTitle").innerText=t;$("simpleText").innerText=x;showPage("simple");}
 function toggleSearch(){$("searchBox").classList.toggle("hidden");$("search").focus();}
 function openUpload(){
- if(!me){showPage("you");$("msg").innerText="Pehle login karo, phir video dal sakte ho.";return;}
+ if(!me){showPage("you");$("msg").innerText="first login , upload a video .";return;}
  $("upMsg").innerText="";showPage("upload");
 }
 function uploadTab(t){
@@ -222,7 +222,7 @@ function render(){
  $("feedTitle").classList.toggle("hidden",!feedMode);
  const q=($("search").value||"").toLowerCase();
  const list=videos.filter(v=>(feedMode?(v.duration&&v.duration<60):(cat==="Sab"||v.category===cat))&&((v.title||"").toLowerCase().includes(q)||(v.name||"").toLowerCase().includes(q)));
- if(!list.length){$("feed").innerHTML="<p style='padding:14px'>"+(feedMode?"Feed me abhi 1 minute se kam wali koi video nahi hai. Mobile se chhoti video upload karo, woh yaha dikhegi.":"Yaha koi video nahi hai.")+"</p>";return;}
+ if(!list.length){$("feed").innerHTML="<p style='padding:14px'>"+(feedMode?"Feed me abhi 1 minute se kam wali koi video nahi hai. Mobile se chhoti video upload karo, and see it.":"No data found...")+"</p>";return;}
  $("feed").innerHTML="";
  list.forEach(v=>{
   const div=document.createElement("div");div.className="card";
@@ -234,7 +234,7 @@ function render(){
    +(canDelete?"<button class='del'>Delete</button>":"")+"</div>";
   div.querySelector("b").innerText=v.title||"Bina naam ki video";
   div.querySelector("small").innerText=(v.name||"")+(v.category?" • "+v.category:"");
-  if(canDelete)div.querySelector(".del").onclick=async()=>{if(confirm("Video delete kar du?"))await db.collection("videos").doc(v.id).delete();};
+  if(canDelete)div.querySelector(".del").onclick=async()=>{if(confirm("Are you sure you want to delete the video??"))await db.collection("videos").doc(v.id).delete();};
   $("feed").appendChild(div);
  });
 }
