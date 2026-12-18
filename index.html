@@ -5,88 +5,123 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Boxxiplayer</title>
 <style>
-body{margin:0;font-family:sans-serif;background:#0f0f0f;color:#fff}
-header{position:sticky;top:0;background:#1a1a1a;padding:12px;display:flex;justify-content:space-between;align-items:center;z-index:5}
-h2{margin:0;color:#ff3b5c}
-button{background:#ff3b5c;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-size:15px}
-button.grey{background:#333}
-input,select{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #444;background:#1a1a1a;color:#fff;font-size:16px}
-.box{padding:14px;max-width:520px;margin:auto}
-.card{background:#1a1a1a;border-radius:12px;padding:10px;margin:14px 0}
-video,iframe{width:100%;border-radius:10px;background:#000;border:0}
-iframe{aspect-ratio:16/9}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-small{color:#aaa}
-.hidden{display:none}
+*{box-sizing:border-box}
+body{margin:0;font-family:sans-serif;background:#0f0f0f;color:#fff;padding-bottom:70px}
+header{position:sticky;top:0;background:#0f0f0f;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+.logo{font-size:22px;font-weight:bold}.logo span{background:#ff0033;border-radius:6px;padding:1px 7px;margin-right:5px}
+.iconbtn{background:#222;color:#fff;border:0;width:42px;height:42px;border-radius:50%;font-size:20px;margin-left:8px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 14px}
+.chip{background:#222;color:#fff;border:0;padding:8px 14px;border-radius:9px;white-space:nowrap;font-size:15px}
+.chip.on{background:#fff;color:#000}
+button.main{background:#ff3b5c;color:#fff;border:0;padding:12px 14px;border-radius:9px;font-size:16px;width:100%}
+button.grey{background:#333;color:#fff;border:0;padding:12px 14px;border-radius:9px;font-size:16px;width:100%}
+input,select{width:100%;padding:12px;margin:6px 0;border-radius:9px;border:1px solid #444;background:#1a1a1a;color:#fff;font-size:16px}
+.box{padding:14px;max-width:560px;margin:auto}
+.card{margin:0 0 22px}
+video,iframe{width:100%;aspect-ratio:16/9;background:#000;border:0;display:block}
+.info{display:flex;gap:10px;padding:10px 14px}
+.avatar{width:40px;height:40px;border-radius:50%;background:#ff3b5c;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0}
+small{color:#aaa}.hidden{display:none!important}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0f0f0f;border-top:1px solid #222;display:flex;z-index:5}
+nav button{flex:1;background:none;border:0;color:#fff;padding:8px 0;font-size:12px}
+nav button b{display:block;font-size:21px}
+.tabs{display:flex;gap:8px}.tabs button{flex:1}
+.del{background:#333;color:#fff;border:0;border-radius:8px;padding:7px 10px;height:fit-content}
 </style>
 </head>
 <body>
-<header><h2>Boxxiplayer</h2><div><button id="loginTopBtn" onclick="openLogin()">Login</button> <button id="logoutBtn" class="grey hidden">Logout</button></div></header>
+<header>
+<div class="logo"><span>▶</span>Boxxiplayer</div>
+<div>
+<button class="iconbtn" onclick="openUpload()" title="Upload">＋</button>
+<button class="iconbtn" onclick="toggleSearch()" title="Search">⌕</button>
+</div>
+</header>
 
-<div class="box hidden" id="loginBox">
-<div id="choiceBox">
+<div id="searchBox" class="box hidden" style="padding-bottom:0">
+<input id="search" placeholder="Video search karo" oninput="render()">
+</div>
+
+<!-- HOME -->
+<div id="homePage">
+<div class="chips" id="chips"></div>
+<div id="feed">Loading......</div>
+</div>
+
+<!-- SIMPLE PAGE -->
+<div id="simplePage" class="box hidden"><h3 id="simpleTitle"></h3><p id="simpleText"></p></div>
+
+<!-- UPLOAD -->
+<div id="uploadPage" class="box hidden">
+<h3>Video Dalo</h3>
+<div class="tabs">
+<button id="tabLink" class="main" onclick="uploadTab('link')">🔗 Link Wala</button>
+<button id="tabMobile" class="grey" onclick="uploadTab('mobile')">📱 Mobile Upload</button>
+</div>
+
+<div id="linkForm">
+<input id="title" placeholder="Video title">
+<select id="category">
+<option value="">Category chuno (optional)</option>
+<option>Movie</option><option>Comedy</option><option>Gaming</option>
+<option>Music</option><option>Animation</option><option>Vlogs</option>
+</select>
+<input id="link" placeholder="Video ki link yaha chipkao">
+<button class="main" onclick="addLink()">Link Se Add Karo</button>
+</div>
+
+<div id="mobileForm" class="hidden">
+<input id="title2" placeholder="Video title">
+<select id="category2">
+<option value="">Category chuno (optional)</option>
+<option>Movie</option><option>Comedy</option><option>Gaming</option>
+<option>Music</option><option>Animation</option><option>Vlogs</option>
+</select>
+<input id="file" type="file" accept="video/*">
+<button class="main" onclick="upload()">Mobile Se Upload Karo</button>
+</div>
+<p id="upMsg"></p>
+<button class="grey" onclick="showPage('home')">← Wapas Videos Dekho</button>
+</div>
+
+<!-- YOU -->
+<div id="youPage" class="box hidden">
+<div id="guestBox">
 <h3>Boxxiplayer me aao</h3>
-<button onclick="showForm('login')" style="width:100%">Login</button>
-<p></p>
-<button onclick="showForm('signup')" class="grey" style="width:100%">New Account</button>
-<p></p>
-<button onclick="closeLogin()" class="grey" style="width:100%">← Wapas Videos Dekho</button>
+<div id="choiceBox">
+<button class="main" onclick="showForm('login')">Login</button><p></p>
+<button class="grey" onclick="showForm('signup')">New Account</button>
 </div>
 <div id="formBox" class="hidden">
 <h3 id="formTitle">Login karo</h3>
 <input id="name" class="hidden" placeholder="Username">
 <input id="email" type="email" placeholder="Email">
 <input id="pass" type="password" placeholder="Password">
-<button id="loginBtn" onclick="login()" style="width:100%">Login</button>
-<p></p>
-<button id="googleBtn" onclick="googleLogin()" class="grey" style="width:100%">Google Login</button>
-<button id="signupBtn" onclick="signup()" class="hidden" style="width:100%">New Account Banao</button>
-<p></p>
-<button onclick="showChoice()" class="grey" style="width:100%">← Wapas</button>
+<button id="loginBtn" class="main" onclick="login()">Login</button><p></p>
+<button id="googleBtn" class="grey" onclick="googleLogin()">Google Login</button>
+<button id="signupBtn" class="main hidden" onclick="signup()">New Account Banao</button><p></p>
+<button class="grey" onclick="showChoice()">← Wapas</button>
 </div>
 <p id="msg"></p>
 </div>
 
-<div class="box" id="appBox">
-<div class="row hidden" id="userRow"><b id="myName"></b><button class="grey" onclick="editName()">Name change</button></div>
-<div id="uploadBox" class="hidden">
-<h3>1. Link Se Video Add Karo</h3>
-<input id="title" placeholder="Video title">
-<select id="platform">
-<option>YouTube</option>
-<option>Facebook</option>
-<option>TikTok</option>
-<option>Instagram</option>
-<option>Dailymotion</option>
-<option>Vimeo</option>
-<option>Dusri Link</option>
-</select>
-<input id="link" placeholder="Video ki link yaha chipkao">
-<select id="category">
-<option>Movie</option>
-<option>Animation</option>
-<option>Music</option>
-<option>Vlogs</option>
-<option>Gaming</option>
-</select>
-<button onclick="addLink()" style="width:100%">Link Se Add Karo</button>
+<div id="userBox" class="hidden">
+<div class="info" style="padding:0">
+<div class="avatar" id="myAvatar">?</div>
+<div><b id="myName"></b><br><small id="myEmail"></small></div>
+</div><p></p>
+<button class="grey" onclick="editName()">Name change</button><p></p>
+<button class="main" onclick="openUpload()">＋ Video Upload Karo</button><p></p>
+<button class="grey" onclick="auth.signOut()">Logout</button>
+</div>
+</div>
 
-<h3>2. Mobile Se Upload Karo</h3>
-<input id="title2" placeholder="Video title">
-<select id="category2">
-<option>Movie</option>
-<option>Animation</option>
-<option>Music</option>
-<option>Vlogs</option>
-<option>Gaming</option>
-</select>
-<input id="file" type="file" accept="video/*">
-<button onclick="upload()" class="grey" style="width:100%">Mobile Se Upload Karo</button>
-<p id="upMsg"></p>
-</div>
-<h3>Totle Videos</h3>
-<div id="feed">Loading......</div>
-</div>
+<nav>
+<button onclick="showPage('home')"><b>⌂</b>Home</button>
+<button onclick="simple('Shorts','Shorts jald aa raha hai bhai.')"><b>⚡</b>Shorts</button>
+<button onclick="simple('Subscriptions','Subscriptions jald aa raha hai bhai.')"><b>▦</b>Subscriptions</button>
+<button onclick="showPage('you')"><b>◉</b>You</button>
+</nav>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -97,71 +132,81 @@ firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
 const ADMIN="sonagoswami079@gmail.com";
 const CLOUD="jr2xgkw9",PRESET="Boxxii";
-let me=null,myDisplayName="";
+let me=null,myDisplayName="",videos=[],cat="Sab";
 const $=id=>document.getElementById(id);
+
+["Sab","Movie","Comedy","Gaming","Music","Animation","Vlogs"].forEach(c=>{
+ const b=document.createElement("button");
+ b.className="chip"+(c==="Sab"?" on":"");b.innerText=c;
+ b.onclick=()=>{cat=c;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x.innerText===c));render();};
+ $("chips").appendChild(b);
+});
+
+function showPage(p){
+ ["homePage","simplePage","uploadPage","youPage"].forEach(id=>$(id).classList.add("hidden"));
+ $(p+"Page").classList.remove("hidden");window.scrollTo(0,0);
+}
+function simple(t,x){$("simpleTitle").innerText=t;$("simpleText").innerText=x;showPage("simple");}
+function toggleSearch(){$("searchBox").classList.toggle("hidden");$("search").focus();}
+function openUpload(){
+ if(!me){showPage("you");$("msg").innerText="Pehle login karo, phir video dal sakte ho.";return;}
+ $("upMsg").innerText="";showPage("upload");
+}
+function uploadTab(t){
+ $("linkForm").classList.toggle("hidden",t!=="link");
+ $("mobileForm").classList.toggle("hidden",t!=="mobile");
+ $("tabLink").className=t==="link"?"main":"grey";
+ $("tabMobile").className=t==="mobile"?"main":"grey";
+}
 function showMsg(t){$("msg").innerText=t}
-function openLogin(){$("appBox").classList.add("hidden");$("loginBox").classList.remove("hidden");showChoice();}
-function closeLogin(){$("loginBox").classList.add("hidden");$("appBox").classList.remove("hidden");}
 function showForm(mode){
- $("choiceBox").classList.add("hidden");
- $("formBox").classList.remove("hidden");
+ $("choiceBox").classList.add("hidden");$("formBox").classList.remove("hidden");
  $("name").classList.toggle("hidden",mode!=="signup");
  $("signupBtn").classList.toggle("hidden",mode!=="signup");
  $("loginBtn").classList.toggle("hidden",mode!=="login");
  $("googleBtn").classList.toggle("hidden",mode!=="login");
- $("formTitle").innerText=mode==="signup"?"New Account banao":"Login karo";
- showMsg("");
+ $("formTitle").innerText=mode==="signup"?"New Account banao":"Login karo";showMsg("");
 }
-function showChoice(){
- $("formBox").classList.add("hidden");
- $("choiceBox").classList.remove("hidden");
- showMsg("");
-}
+function showChoice(){$("formBox").classList.add("hidden");$("choiceBox").classList.remove("hidden");showMsg("");}
 async function saveUser(u,n){
  const ref=db.collection("users").doc(u.uid),snap=await ref.get();
- if(!snap.exists){await ref.set({name:n||u.displayName||u.email.split("@")[0],email:u.email});}
- const d=(await ref.get()).data();myDisplayName=d.name;$("myName").innerText="Namaste, "+myDisplayName;
+ if(!snap.exists)await ref.set({name:n||u.displayName||u.email.split("@")[0],email:u.email});
+ myDisplayName=(await ref.get()).data().name;
+ $("myName").innerText=myDisplayName;$("myEmail").innerText=u.email;
+ $("myAvatar").innerText=(myDisplayName[0]||"?").toUpperCase();
 }
 async function signup(){try{const c=await auth.createUserWithEmailAndPassword($("email").value.trim(),$("pass").value);await saveUser(c.user,$("name").value.trim());}catch(e){showMsg(e.message)}}
 async function login(){try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("pass").value);}catch(e){showMsg(e.message)}}
 async function googleLogin(){try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());}catch(e){showMsg(e.message)}}
-$("logoutBtn").onclick=()=>auth.signOut();
 auth.onAuthStateChanged(async u=>{
  me=u;
- $("loginTopBtn").classList.toggle("hidden",!!u);
- $("logoutBtn").classList.toggle("hidden",!u);
- $("userRow").classList.toggle("hidden",!u);
- $("uploadBox").classList.toggle("hidden",!u);
- if(u){closeLogin();await saveUser(u);}
- loadFeed();
+ $("guestBox").classList.toggle("hidden",!!u);
+ $("userBox").classList.toggle("hidden",!u);
+ if(u)await saveUser(u);
+ render();
 });
 async function editName(){
  const n=prompt("New username",myDisplayName);if(!n)return;
- await db.collection("users").doc(me.uid).update({name:n});myDisplayName=n;$("myName").innerText="Namaste, "+n;
+ await db.collection("users").doc(me.uid).update({name:n});
+ myDisplayName=n;$("myName").innerText=n;$("myAvatar").innerText=n[0].toUpperCase();
 }
 function makeEmbed(url){
  let m;
- if(m=url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{6,})/))
-  return "https://www.youtube.com/embed/"+m[1];
- if(m=url.match(/tiktok\.com\/.*\/video\/(\d+)/))
-  return "https://www.tiktok.com/embed/v2/"+m[1];
- if(m=url.match(/instagram\.com\/(?:p|reel|tv)\/([\w-]+)/))
-  return "https://www.instagram.com/p/"+m[1]+"/embed";
- if(m=url.match(/dailymotion\.com\/video\/(\w+)/))
-  return "https://www.dailymotion.com/embed/video/"+m[1];
- if(m=url.match(/vimeo\.com\/(\d+)/))
-  return "https://player.vimeo.com/video/"+m[1];
- if(url.includes("facebook.com")||url.includes("fb.watch"))
-  return "https://www.facebook.com/plugins/video.php?href="+encodeURIComponent(url)+"&show_text=false";
+ if(m=url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{6,})/))return "https://www.youtube.com/embed/"+m[1];
+ if(m=url.match(/tiktok\.com\/.*\/video\/(\d+)/))return "https://www.tiktok.com/embed/v2/"+m[1];
+ if(m=url.match(/instagram\.com\/(?:p|reel|tv)\/([\w-]+)/))return "https://www.instagram.com/p/"+m[1]+"/embed";
+ if(m=url.match(/dailymotion\.com\/video\/(\w+)/))return "https://www.dailymotion.com/embed/video/"+m[1];
+ if(m=url.match(/vimeo\.com\/(\d+)/))return "https://player.vimeo.com/video/"+m[1];
+ if(url.includes("facebook.com")||url.includes("fb.watch"))return "https://www.facebook.com/plugins/video.php?href="+encodeURIComponent(url)+"&show_text=false";
  return url;
 }
 async function addLink(){
- let url=$("link").value.trim();
+ const url=$("link").value.trim();
  if(!url){$("upMsg").innerText="Pehle link chipkao";return;}
  const embedUrl=makeEmbed(url);
  try{
-  await db.collection("videos").add({uid:me.uid,name:myDisplayName,title:$("title").value.trim()||"Bina naam ki video",url:embedUrl,embed:embedUrl!==url,platform:$("platform").value,category:$("category").value,createdAt:Date.now()});
-  $("upMsg").innerText="Video add ho gayi! 🎉";$("title").value="";$("link").value="";
+  await db.collection("videos").add({uid:me.uid,name:myDisplayName,title:$("title").value.trim()||"Bina naam ki video",url:embedUrl,embed:embedUrl!==url,category:$("category").value,createdAt:Date.now()});
+  $("upMsg").innerText="Video add ho gayi! 🎉";$("title").value="";$("link").value="";$("category").value="";
  }catch(e){$("upMsg").innerText="Galti: "+e.message;}
 }
 async function upload(){
@@ -171,29 +216,32 @@ async function upload(){
  try{
   const r=await fetch("https://api.cloudinary.com/v1_1/"+CLOUD+"/video/upload",{method:"POST",body:fd});
   const d=await r.json();if(!d.secure_url)throw new Error(d.error?d.error.message:"Upload fail");
-  await db.collection("videos").add({uid:me.uid,name:myDisplayName,title:$("title2").value.trim()||"Bina naam ki video",url:d.secure_url,embed:false,platform:"Mobile Upload",category:$("category2").value,createdAt:Date.now()});
-  $("upMsg").innerText="Uploading done! 🎉";$("title2").value="";$("file").value="";
+  await db.collection("videos").add({uid:me.uid,name:myDisplayName,title:$("title2").value.trim()||"Bina naam ki video",url:d.secure_url,embed:false,category:$("category2").value,createdAt:Date.now()});
+  $("upMsg").innerText="Uploading done! 🎉";$("title2").value="";$("file").value="";$("category2").value="";
  }catch(e){$("upMsg").innerText="Galti: "+e.message;}
 }
-function loadFeed(){
- db.collection("videos").orderBy("createdAt","desc").onSnapshot(s=>{
-  if(s.empty){$("feed").innerHTML="There are no videos here?";return;}
-  $("feed").innerHTML="";
-  s.forEach(doc=>{
-   const v=doc.data(),div=document.createElement("div");div.className="card";
-   const canDelete=me&&(me.uid===v.uid||me.email===ADMIN);
-   const isEmbed=v.embed||v.url.includes("youtube.com/embed/");
-   const player=isEmbed
-     ? "<iframe src='"+v.url+"' allowfullscreen></iframe>"
-     : "<video controls src='"+v.url+"'></video>";
-   div.innerHTML=player+"<div class='row'><div><b></b><br><small></small></div>"+(canDelete?"<button class='grey'>Delete</button>":"")+"</div>";
-   div.querySelector("b").innerText=v.title;
-   div.querySelector("small").innerText=v.name+(v.category?" • "+v.category:"")+(v.platform?" • "+v.platform:"");
-   if(canDelete)div.querySelector("button").onclick=async()=>{if(confirm("Do you really want to delete the video? ?"))await db.collection("videos").doc(doc.id).delete();};
-   $("feed").appendChild(div);
-  });
- },e=>{$("feed").innerText="Galti: "+e.message;});
+function render(){
+ const q=($("search").value||"").toLowerCase();
+ const list=videos.filter(v=>(cat==="Sab"||v.category===cat)&&((v.title||"").toLowerCase().includes(q)||(v.name||"").toLowerCase().includes(q)));
+ if(!list.length){$("feed").innerHTML="<p style='padding:14px'>Yaha koi video nahi hai.</p>";return;}
+ $("feed").innerHTML="";
+ list.forEach(v=>{
+  const div=document.createElement("div");div.className="card";
+  const canDelete=me&&(me.uid===v.uid||me.email===ADMIN);
+  const isEmbed=v.embed||(v.url||"").includes("youtube.com/embed/");
+  div.innerHTML=(isEmbed?"<iframe src='"+v.url+"' allowfullscreen></iframe>":"<video controls src='"+v.url+"'></video>")
+   +"<div class='info'><div class='avatar'>"+((v.name||"?")[0].toUpperCase())+"</div>"
+   +"<div style='flex:1'><b></b><br><small></small></div>"
+   +(canDelete?"<button class='del'>Delete</button>":"")+"</div>";
+  div.querySelector("b").innerText=v.title||"Bina naam ki video";
+  div.querySelector("small").innerText=(v.name||"")+(v.category?" • "+v.category:"");
+  if(canDelete)div.querySelector(".del").onclick=async()=>{if(confirm("Video delete kar du?"))await db.collection("videos").doc(v.id).delete();};
+  $("feed").appendChild(div);
+ });
 }
+db.collection("videos").orderBy("createdAt","desc").onSnapshot(s=>{
+ videos=[];s.forEach(doc=>videos.push({id:doc.id,...doc.data()}));render();
+},e=>{$("feed").innerText="Galti: "+e.message;});
 </script>
 </body>
 </html>
