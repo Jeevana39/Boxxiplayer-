@@ -9,7 +9,7 @@
 body{background:#0f0f0f;color:#fff;padding-bottom:70px}
 header{display:flex;justify-content:space-between;align-items:center;padding:12px 15px;background:#0f0f0f;position:sticky;top:0;z-index:10}
 .logo{font-size:22px;font-weight:900} .logo span{color:red}
-.top-btn{background:#222;border:1px solid #333;color:#fff;padding:8px 14px;border-radius:20px;cursor:pointer}
+.top-btn{background:#222;border:1px solid #333;color:#fff;padding:8px 12px;border-radius:20px;cursor:pointer;font-size:13px}
 #feed{padding:10px}
 .video-card{background:#1a1a1a;border-radius:12px;overflow:hidden;margin-bottom:15px;cursor:pointer}
 .video-card img{width:100%;aspect-ratio:16/9;object-fit:cover;background:#222;display:block}
@@ -19,7 +19,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:12p
 #player{position:fixed;inset:0;background:#000;z-index:100;display:none;flex-direction:column}
 #player iframe{width:100%;aspect-ratio:16/9;border:0;background:#000}
 .player-info{padding:12px}
-.close-btn{background:red;color:#fff;border:0;padding:10px 18px;border-radius:8px;font-size:15px;cursor:pointer;margin:10px}
+.close-btn{background:red;color:#fff;border:0;padding:10px 18px;border-radius:8px;font-size:15px;cursor:pointer;margin:10px;align-self:flex-start}
 #upNext{padding:10px;overflow-y:auto}
 .up-item{display:flex;gap:10px;background:#1a1a1a;padding:8px;border-radius:10px;margin-bottom:10px;cursor:pointer}
 .up-item img{width:140px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
@@ -28,13 +28,24 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0f0f0f;display:flex;justi
 nav button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer}
 nav button.active{color:red;font-weight:700}
 #loading{text-align:center;padding:30px;color:#aaa;font-size:16px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:none;align-items:center;justify-content:center;padding:15px}
+.modal-box{background:#1a1a1a;width:100%;max-width:420px;padding:20px;border-radius:14px}
+.modal-box h2{margin-bottom:12px}
+.modal-box input,.modal-box select{width:100%;padding:12px;margin-bottom:10px;border-radius:8px;border:1px solid #333;background:#0f0f0f;color:#fff;font-size:14px}
+.btn{width:100%;padding:12px;border:0;border-radius:8px;font-size:15px;cursor:pointer;font-weight:700}
+.btn-red{background:red;color:#fff} .btn-gray{background:#333;color:#fff;margin-top:8px}
+.user-row{display:flex;align-items:center;gap:8px}
+.user-row img{width:28px;height:28px;border-radius:50%}
 </style>
 </head>
 <body>
 
 <header>
 <div class="logo">Boxxi<span>player</span></div>
-<button class="top-btn" onclick="alert('Upload coming soon')">+ Upload</button>
+<div style="display:flex;gap:8px;align-items:center">
+<button class="top-btn" onclick="openUpload()">+ Upload</button>
+<div id="authArea"><button class="top-btn" onclick="googleLogin()">Login</button></div>
+</div>
 </header>
 
 <div id="feed">
@@ -50,17 +61,40 @@ nav button.active{color:red;font-weight:700}
 <div id="upNext"></div>
 </div>
 
+<!-- Upload Modal -->
+<div class="modal" id="uploadModal">
+<div class="modal-box">
+<h2>Upload Video</h2>
+<input id="vTitle" placeholder="Video Title">
+<input id="vUrl" placeholder="YouTube Video URL">
+<input id="vCategory" placeholder="Category - Gaming / Funny / Vlog">
+<p id="uploadMsg" style="font-size:13px;color:#aaa;margin-bottom:8px"></p>
+<button class="btn btn-red" onclick="uploadVideo()">Upload Now</button>
+<button class="btn btn-gray" onclick="closeUpload()">Cancel</button>
+</div>
+</div>
+
+<!-- Account Modal -->
+<div class="modal" id="accountModal">
+<div class="modal-box">
+<h2>My Account</h2>
+<p id="accInfo" style="color:#aaa;font-size:14px;line-height:1.6;margin-bottom:12px"></p>
+<button class="btn btn-red" onclick="logout()">Logout</button>
+<button class="btn btn-gray" onclick="closeAccount()">Close</button>
+</div>
+</div>
+
 <nav>
-<button class="active">Home</button>
+<button class="active" onclick="showFeed()">Home</button>
 <button onclick="showFeed()">Feed</button>
 <button onclick="alert('Join coming soon')">Join</button>
-<button onclick="alert('Login coming soon')">You</button>
+<button onclick="openAccount()">You</button>
 </nav>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
-// PASTE YOUR FIREBASE CONFIG HERE - From Firebase > Project Settings > Your apps
 const firebaseConfig = {
   apiKey: "PASTE_HERE",
   authDomain: "PASTE_HERE",
@@ -71,12 +105,57 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
-
+const auth = firebase.auth();
 let allVideos = [];
+let currentUser = null;
 
+// LOGIN
+function googleLogin(){
+  const provider = new firebase.auth.GoogleAuthProvider();
+  auth.signInWithPopup(provider).catch(e=>alert(e.message));
+}
+function logout(){ auth.signOut(); closeAccount(); }
+auth.onAuthStateChanged(user=>{
+  currentUser = user;
+  let area = document.getElementById("authArea");
+  if(user){
+    area.innerHTML = `<div class="user-row" onclick="openAccount()"><img src="${user.photoURL||''}"><span>${user.displayName ? user.displayName.split(' ')[0] : 'You'}</span></div>`;
+    document.getElementById("accInfo").innerHTML = "Name: "+(user.displayName||'')+"<br>Email: "+user.email;
+  } else {
+    area.innerHTML = `<button class="top-btn" onclick="googleLogin()">Login</button>`;
+    document.getElementById("accInfo").innerHTML = "Not logged in. Please login with Google.";
+  }
+});
+function openAccount(){ document.getElementById("accountModal").style.display="flex"; }
+function closeAccount(){ document.getElementById("accountModal").style.display="none"; }
+
+// UPLOAD
+function openUpload(){
+  if(!currentUser){ alert("Please login first to upload"); googleLogin(); return; }
+  document.getElementById("uploadModal").style.display="flex";
+}
+function closeUpload(){ document.getElementById("uploadModal").style.display="none"; }
+async function uploadVideo(){
+  let title = document.getElementById("vTitle").value.trim();
+  let url = document.getElementById("vUrl").value.trim();
+  let category = document.getElementById("vCategory").value.trim() || "General";
+  if(!title || !url){ document.getElementById("uploadMsg").textContent="Please enter title and YouTube URL"; return; }
+  document.getElementById("uploadMsg").textContent="Uploading...";
+  try{
+    await db.collection("videos").add({
+      title: title, name: currentUser.displayName || "User", url: url,
+      category: category, status: "published", uid: currentUser.uid,
+      createdAt: Date.now(), embed: true
+    });
+    document.getElementById("uploadMsg").textContent="Uploaded successfully!";
+    document.getElementById("vTitle").value=""; document.getElementById("vUrl").value="";
+    setTimeout(closeUpload, 800);
+  }catch(e){ document.getElementById("uploadMsg").textContent="Error: "+e.message; }
+}
+
+// VIDEO LIST
 function getThumb(v){
-  let url = v.url || "";
-  let id = "";
+  let url = v.url || ""; let id = "";
   if(url.includes("v=")) id = url.split("v=")[1].split("&")[0];
   else if(url.includes("youtu.be/")) id = url.split("youtu.be/")[1].split("?")[0];
   else if(url.includes("/embed/")) id = url.split("/embed/")[1].split("?")[0];
@@ -85,8 +164,7 @@ function getThumb(v){
   return "";
 }
 function getEmbed(v){
-  let url = v.url || "";
-  let id = "";
+  let url = v.url || ""; let id = "";
   if(url.includes("v=")) id = url.split("v=")[1].split("&")[0];
   else if(url.includes("youtu.be/")) id = url.split("youtu.be/")[1].split("?")[0];
   else if(url.includes("/embed/")) id = url.split("/embed/")[1].split("?")[0];
@@ -94,71 +172,45 @@ function getEmbed(v){
   if(id) return "https://www.youtube.com/embed/"+id+"?autoplay=1&rel=0";
   return url;
 }
-
 function render(list){
   document.getElementById("loading").style.display="none";
   let box = document.getElementById("list");
-  if(!list.length){
-    box.innerHTML = "<p style='text-align:center;color:#aaa;padding:20px'>No videos found.<br>Please add a video in Firestore.</p>";
-    return;
-  }
+  if(!list.length){ box.innerHTML = "<p style='text-align:center;color:#aaa;padding:20px'>No videos found.<br>Login and upload your first video.</p>"; return; }
   box.innerHTML = "";
   list.forEach((v,i)=>{
-    let d = document.createElement("div");
-    d.className="video-card";
-    d.onclick = ()=> openPlayer(i);
+    let d = document.createElement("div"); d.className="video-card"; d.onclick = ()=> openPlayer(i);
     d.innerHTML = `<img src="${getThumb(v)}" onerror="this.style.display='none'"><div class="video-info"><h3>${v.title||v.name||'Untitled'}</h3><p>${v.name||''} • ${v.category||''}</p></div>`;
     box.appendChild(d);
   });
 }
-
 function openPlayer(index){
   let v = allVideos[index];
   document.getElementById("pTitle").textContent = v.title||v.name||'';
   document.getElementById("pName").textContent = v.name||'';
   document.getElementById("playerFrame").src = getEmbed(v);
   document.getElementById("player").style.display="flex";
-  let up = document.getElementById("upNext");
-  up.innerHTML="";
+  let up = document.getElementById("upNext"); up.innerHTML="";
   allVideos.forEach((x,j)=>{
     if(j===index) return;
-    let item=document.createElement("div");
-    item.className="up-item";
-    item.onclick=()=>openPlayer(j);
+    let item=document.createElement("div"); item.className="up-item"; item.onclick=()=>openPlayer(j);
     item.innerHTML=`<img src="${getThumb(x)}"><div><b>${x.title||x.name||''}</b><p style="color:#aaa;font-size:12px">${x.name||''}</p></div>`;
     up.appendChild(item);
   });
   window.scrollTo(0,0);
 }
-function closePlayer(){
-  document.getElementById("playerFrame").src="";
-  document.getElementById("player").style.display="none";
-}
-function showFeed(){
-  closePlayer();
-  window.scrollTo(0,0);
-}
+function closePlayer(){ document.getElementById("playerFrame").src=""; document.getElementById("player").style.display="none"; }
+function showFeed(){ closePlayer(); window.scrollTo(0,0); }
 
-// Load videos from Firestore - without filter, so it works even if status is missing
 db.collection("videos").onSnapshot((snap)=>{
   allVideos = [];
-  snap.forEach(doc=>{
-    let v = doc.data();
-    v.id = doc.id;
-    // Skip draft videos, show all others
-    if(v.status && v.status.toLowerCase()==="draft") return;
-    allVideos.push(v);
-  });
-  // Works with createdAt as number or timestamp
+  snap.forEach(doc=>{ let v = doc.data(); v.id = doc.id; if(v.status && v.status.toLowerCase()==="draft") return; allVideos.push(v); });
   allVideos.sort((a,b)=>{
     let ta = a.createdAt ? (a.createdAt.seconds ? a.createdAt.seconds*1000 : a.createdAt) : 0;
     let tb = b.createdAt ? (b.createdAt.seconds ? b.createdAt.seconds*1000 : b.createdAt) : 0;
     return tb-ta;
   });
   render(allVideos);
-}, (err)=>{
-  document.getElementById("loading").textContent = "Error: "+err.message+" | Please set Firestore Rules allow read: if true";
-});
+}, (err)=>{ document.getElementById("loading").textContent = "Error: "+err.message; });
 </script>
 </body>
 </html>
