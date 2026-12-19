@@ -1,182 +1,164 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Boxxiplayer</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:sans-serif;background:#0f0f0f;color:#fff;padding-bottom:70px}
-header{position:sticky;top:0;background:#0f0f0f;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;z-index:5}
-.logo{font-size:22px;font-weight:bold}
-.logo span{background:linear-gradient(135deg,#7c3aed,#ff3b5c);border-radius:10px;padding:2px 10px;margin-right:2px;display:inline-block;transform:rotate(-4deg)}
-.iconbtn{background:#222;color:#fff;border:0;width:42px;height:42px;border-radius:50%;font-size:20px;margin-left:8px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 14px}
-.chip{background:#222;color:#fff;border:0;padding:8px 14px;border-radius:9px;white-space:nowrap;font-size:15px}
-.chip.on{background:#fff;color:#000}
-button.main{background:#ff3b5c;color:#fff;border:0;padding:12px 14px;border-radius:9px;font-size:16px;width:100%}
-button.grey{background:#333;color:#fff;border:0;padding:12px 14px;border-radius:9px;font-size:16px;width:100%}
-input,select{width:100%;padding:12px;margin:6px 0;border-radius:9px;border:1px solid #444;background:#1a1a1a;color:#fff;font-size:16px}
-.box{padding:14px;max-width:560px;margin:auto}
-.card{margin:0 0 22px;position:relative}
-video,iframe{width:100%;height:100%;background:#000;border:0;display:block}
-.info{display:flex;gap:10px;padding:10px 14px}
-.avatar{width:40px;height:40px;border-radius:50%;background:#ff3b5c;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0}
-small{color:#aaa}.hidden{display:none!important}
-nav{position:fixed;bottom:0;left:0;right:0;background:#0f0f0f;border-top:1px solid #222;display:flex;z-index:5}
-nav button{flex:1;background:none;border:0;color:#fff;padding:8px 0;font-size:12px}
-nav button b{display:block;font-size:21px}
-.tabs{display:flex;gap:8px}.tabs button{flex:1}
-.del{background:#333;color:#fff;border:0;border-radius:8px;padding:7px 10px;height:fit-content}
-.player{position:relative;background:#000;aspect-ratio:16/9;overflow:hidden}
-.player:fullscreen{aspect-ratio:auto;width:100%;height:100%;background:#000}
-.player img.thumb{width:100%;height:100%;object-fit:cover;display:block}
-.shield{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.shield span{background:#ff3b5c;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px}
-.appname{position:absolute;top:8px;left:10px;background:rgba(0,0,0,.55);padding:3px 10px;border-radius:8px;font-weight:bold;font-size:14px;pointer-events:none;z-index:5}
-.fsbtn{position:absolute;top:8px;right:10px;background:rgba(0,0,0,.55);color:#fff;border:0;width:38px;height:38px;border-radius:8px;font-size:20px;z-index:6;cursor:pointer}
-.chan{cursor:pointer}
-.ytWrap{position:absolute;inset:0;background:#000;display:flex;align-items:center;justify-content:center}
-.ytWrap iframe,.ytWrap #ytPlayerDiv{width:100% !important;height:100% !important}
-.clickTop{position:absolute;top:0;left:0;right:0;bottom:90px;z-index:10;background:transparent;cursor:pointer}
-.clickBottomLeft{position:absolute;bottom:0;left:0;right:180px;height:90px;z-index:10;background:transparent;cursor:pointer}
-.ownBar{background:#111;padding:10px;display:flex;align-items:center;gap:8px}
-.ownBar button{background:#222;color:#fff;border:0;border-radius:20px;padding:8px 12px;font-size:13px;font-weight:bold}
-.ownBar button.playBtn{background:#ff3b5c}
-.ownBar input[type=range]{flex:1;accent-color:#ff3b5c}
-.ownBar small{white-space:nowrap}
-.ownBar.hideBar{display:none}
-.suggestBox{padding:10px 14px;display:flex;gap:10px;overflow-x:auto}
-.suggestItem{min-width:150px;cursor:pointer}
-.suggestItem img{width:100%;border-radius:8px;display:block}
-.card:fullscreen .ownBar{position:absolute;bottom:0;left:0;right:0;z-index:20;background:rgba(0,0,0,.85)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#0f0f0f;color:#fff;padding-bottom:70px}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 15px;background:#0f0f0f;position:sticky;top:0;z-index:10}
+.logo{font-size:22px;font-weight:900} .logo span{color:red}
+.top-btn{background:#222;border:1px solid #333;color:#fff;padding:8px 14px;border-radius:20px;cursor:pointer}
+#feed{padding:10px}
+.video-card{background:#1a1a1a;border-radius:12px;overflow:hidden;margin-bottom:15px;cursor:pointer}
+.video-card img{width:100%;aspect-ratio:16/9;object-fit:cover;background:#222;display:block}
+.video-info{padding:10px}
+.video-info h3{font-size:16px;line-height:1.3}
+.video-info p{font-size:13px;color:#aaa;margin-top:4px}
+#player{position:fixed;inset:0;background:#000;z-index:100;display:none;flex-direction:column}
+#player iframe{width:100%;aspect-ratio:16/9;border:0;background:#000}
+.player-info{padding:12px}
+.close-btn{background:red;color:#fff;border:0;padding:10px 18px;border-radius:8px;font-size:15px;cursor:pointer;margin:10px}
+#upNext{padding:10px;overflow-y:auto}
+.up-item{display:flex;gap:10px;background:#1a1a1a;padding:8px;border-radius:10px;margin-bottom:10px;cursor:pointer}
+.up-item img{width:140px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
+.up-item b{font-size:14px;line-height:1.3;display:block}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0f0f0f;display:flex;justify-content:space-around;padding:10px 0;border-top:1px solid #222;z-index:50}
+nav button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer}
+nav button.active{color:red;font-weight:700}
+#loading{text-align:center;padding:30px;color:#aaa;font-size:16px}
 </style>
 </head>
 <body>
+
 <header>
-<div class="logo"><span>B</span>oxxiplayer</div>
-<div>
-<button class="iconbtn" onclick="openUpload()" title="Upload">＋</button>
-<button class="iconbtn" onclick="toggleSearch()" title="Search">⌕</button>
-</div>
+<div class="logo">Boxxi<span>player</span></div>
+<button class="top-btn" onclick="alert('Upload coming soon')">+ Upload</button>
 </header>
-<div id="searchBox" class="box hidden" style="padding-bottom:0"><input id="search" placeholder="Video search karo" oninput="render()"></div>
-<div id="homePage"><div class="chips" id="chips"></div><h3 id="feedTitle" class="hidden" style="padding:0 14px">Feed • 1 mint short video</h3><div id="feed">Loading......</div></div>
-<div id="simplePage" class="box hidden"><h3 id="simpleTitle"></h3><p id="simpleText"></p></div>
-<div id="uploadPage" class="box hidden">
-<h3>Video Dalo</h3>
-<div class="tabs"><button id="tabMobile" class="main" onclick="switchTab('mobile')">Mobile Upload</button><button id="tabLink" class="grey" onclick="switchTab('link')">YouTube Link</button></div><p></p>
-<div id="mobileForm"><input id="title2" placeholder="Video title"><select id="category2"><option value="">Select a Category (optional)</option><option>Movie</option><option>Comedy</option><option>Gaming</option><option>Music</option><option>Animation</option><option>Vlogs</option></select><input id="file" type="file" accept="video/*"><button class="main" onclick="upload()">Mobile storage media Upload</button><p><small>Isme koi add nahi aayega.</small></p></div>
-<div id="linkForm" class="hidden"><input id="title1" placeholder="Video title"><select id="category1"><option value="">Select a Category (optional)</option><option>Movie</option><option>Comedy</option><option>Gaming</option><option>Music</option><option>Animation</option><option>Vlogs</option></select><input id="link" placeholder="YouTube link yahan dalo"><button class="main" onclick="addLink()">Video Add</button><p><small>YouTube wali video me YouTube ka add aa sakta hai, usko Skip Ad se skip kar sakte ho.</small></p></div>
-<p id="upMsg"></p><button class="grey" onclick="showHome()">← return to main menu</button>
+
+<div id="feed">
+<div id="loading">Loading videos...</div>
+<div id="list"></div>
 </div>
-<div id="youPage" class="box hidden">
-<div id="guestBox"><h3>Boxxiplayer me aao</h3><div id="choiceBox"><button class="main" onclick="showForm('login')">Login</button><p></p><button class="grey" onclick="showForm('signup')">New Account</button></div>
-<div id="formBox" class="hidden"><h3 id="formTitle">Login your account</h3><input id="name" class="hidden" placeholder="Username"><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password"><button id="loginBtn" class="main" onclick="login()">Login</button><p></p><button id="googleBtn" class="grey" onclick="googleLogin()">Google Login</button><button id="signupBtn" class="main hidden" onclick="signup()">create New account</button><p></p><button class="grey" onclick="showChoice()">← return</button></div><p id="msg"></p></div>
-<div id="userBox" class="hidden"><div class="info" style="padding:0"><div class="avatar" id="myAvatar">?</div><div><b id="myName"></b><br><small id="myEmail"></small></div></div><p></p><button class="grey" onclick="editName()">Name change</button><p></p><button class="main" onclick="openUpload()">＋ Video Upload </button><p></p><button class="grey" onclick="auth.signOut()">Logout</button></div>
+
+<div id="player">
+<button class="close-btn" onclick="closePlayer()">← Back</button>
+<iframe id="playerFrame" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+<div class="player-info"><h3 id="pTitle"></h3><p id="pName"></p></div>
+<h3 style="padding:0 10px">Up Next</h3>
+<div id="upNext"></div>
 </div>
-<nav><button onclick="showHome()"><b>⌂</b>Home</button><button onclick="showFeed()"><b>⚡</b>Feed</button><button onclick="simple('Join','coming soon .')"><b>▦</b>Join</button><button onclick="showPage('you')"><b>◉</b>You</button></nav>
+
+<nav>
+<button class="active">Home</button>
+<button onclick="showFeed()">Feed</button>
+<button onclick="alert('Join coming soon')">Join</button>
+<button onclick="alert('Login coming soon')">You</button>
+</nav>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.youtube.com/iframe_api"></script>
 <script>
-const firebaseConfig={apiKey:"AIzaSyCkl9P69bPPvkACZwwoES31PsMLjzWdtKk",authDomain:"boxxiplayer.firebaseapp.com",projectId:"boxxiplayer",storageBucket:"boxxiplayer.firebasestorage.app",messagingSenderId:"86244967411",appId:"1:86244967411:web:1e7f5c8b888c7625828886"};
+// PASTE YOUR FIREBASE CONFIG HERE - From Firebase > Project Settings > Your apps
+const firebaseConfig = {
+  apiKey: "PASTE_HERE",
+  authDomain: "PASTE_HERE",
+  projectId: "PASTE_HERE",
+  storageBucket: "PASTE_HERE",
+  messagingSenderId: "PASTE_HERE",
+  appId: "PASTE_HERE"
+};
 firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(),db=firebase.firestore();
-const ADMIN="sonagoswami079@gmail.com";
-const CLOUD="jr2xgkw9",PRESET="Boxxii";
-const YT_KEY="AIzaSyBKBNNKVuTew4Xi4phEcnVMrhaimFD07uE";
-let me=null,myDisplayName="",videos=[],cat="all",feedMode=false;
-let channelUid=null,channelName="";
-let sharedId=new URLSearchParams(location.search).get("v");
-let ytPlayer=null,ytTimer=null,ytDuration=0,ytPlaying=false,barTimer=null;
-const $=id=>document.getElementById(id);
-["all","Movie","Comedy","Gaming","Music","Animation","Vlogs"].forEach(c=>{
- const b=document.createElement("button");b.className="chip"+(c==="all"?" on":"");b.innerText=c;
- b.onclick=()=>{feedMode=false;channelUid=null;sharedId=null;cat=c;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x.innerText===c));render();};
- $("chips").appendChild(b);
-});
-function showPage(p){["homePage","simplePage","uploadPage","youPage"].forEach(id=>$(id).classList.add("hidden"));$(p+"Page").classList.remove("hidden");window.scrollTo(0,0);}
-function showHome(){feedMode=false;channelUid=null;sharedId=null;history.replaceState(null,"",location.pathname);showPage("home");render();}
-function showFeed(){feedMode=true;channelUid=null;sharedId=null;showPage("home");render();}
-function simple(t,x){$("simpleTitle").innerText=t;$("simpleText").innerText=x;showPage("simple");}
-function toggleSearch(){$("searchBox").classList.toggle("hidden");$("search").focus();}
-function openUpload(){if(!me){showPage("you");$("msg").innerText="first login , upload a video .";return;}$("upMsg").innerText="";showPage("upload");}
-function switchTab(t){const isMobile=t==="mobile";$("mobileForm").classList.toggle("hidden",!isMobile);$("linkForm").classList.toggle("hidden",isMobile);$("tabMobile").className=isMobile?"main":"grey";$("tabLink").className=isMobile?"grey":"main";}
-function showMsg(t){$("msg").innerText=t}
-function showForm(mode){$("choiceBox").classList.add("hidden");$("formBox").classList.remove("hidden");$("name").classList.toggle("hidden",mode!=="signup");$("signupBtn").classList.toggle("hidden",mode!=="signup");$("loginBtn").classList.toggle("hidden",mode!=="login");$("googleBtn").classList.toggle("hidden",mode!=="login");$("formTitle").innerText=mode==="signup"?"New Account banao":"Login karo";showMsg("");}
-function showChoice(){$("formBox").classList.add("hidden");$("choiceBox").classList.remove("hidden");showMsg("");}
-async function saveUser(u,n){const ref=db.collection("users").doc(u.uid),snap=await ref.get();if(!snap.exists)await ref.set({name:n||u.displayName||u.email.split("@")[0],email:u.email});myDisplayName=(await ref.get()).data().name;$("myName").innerText=myDisplayName;$("myEmail").innerText=u.email;$("myAvatar").innerText=(myDisplayName[0]||"?").toUpperCase();}
-async function signup(){try{const c=await auth.createUserWithEmailAndPassword($("email").value.trim(),$("pass").value);await saveUser(c.user,$("name").value.trim());}catch(e){showMsg(e.message)}}
-async function login(){try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("pass").value);}catch(e){showMsg(e.message)}}
-async function googleLogin(){try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());}catch(e){showMsg(e.message)}}
-auth.onAuthStateChanged(async u=>{me=u;$("guestBox").classList.toggle("hidden",!!u);$("userBox").classList.toggle("hidden",!u);if(u)await saveUser(u);render();});
-async function editName(){const n=prompt("New username",myDisplayName);if(!n)return;await db.collection("users").doc(me.uid).update({name:n});myDisplayName=n;$("myName").innerText=n;$("myAvatar").innerText=n[0].toUpperCase();}
-async function upload(){const f=$("file").files[0];if(!f){$("upMsg").innerText="select a video";return;}if(f.size>100*1024*1024){$("upMsg").innerText="Video 100 MB se badi hai, chhoti karke dalo";return;}$("upMsg").innerText="Upload ho raha hai, ruko...";const fd=new FormData();fd.append("file",f);fd.append("upload_preset",PRESET);try{const r=await fetch("https://api.cloudinary.com/v1_1/"+CLOUD+"/video/upload",{method:"POST",body:fd});const d=await r.json();if(!d.secure_url)throw new Error(d.error?d.error.message:"Upload fail");await db.collection("videos").add({uid:me.uid,name:myDisplayName,title:$("title2").value.trim()||"Bina naam ki video",url:d.secure_url,embed:false,category:$("category2").value,duration:d.duration||0,createdAt:Date.now()});$("upMsg").innerText="Uploading done! 🎉";$("title2").value="";$("file").value="";$("category2").value="";}catch(e){$("upMsg").innerText="Galti: "+e.message;}}
-async function addLink(){let u=$("link").value.trim();if(!u){$("upMsg").innerText="YouTube link pasted ";return;}let id="";try{if(u.includes("youtu.be/"))id=u.split("youtu.be/")[1].split(/[?&]/)[0];else if(u.includes("v="))id=u.split("v=")[1].split(/[&]/)[0];else if(u.includes("/shorts/"))id=u.split("/shorts/")[1].split(/[?&]/)[0];else if(u.includes("/embed/"))id=u.split("/embed/")[1].split(/[?&]/)[0];}catch(e){}if(!id){$("upMsg").innerText="Sahi YouTube link dalo";return;}await db.collection("videos").add({uid:me.uid,name:myDisplayName,title:$("title1").value.trim()||"YouTube video",url:"https://www.youtube.com/embed/"+id,embed:true,category:$("category1").value,duration:0,createdAt:Date.now()});$("upMsg").innerText="Video add ho gayi! 🎉";$("title1").value="";$("link").value="";$("category1").value="";}
-function toggleFS(el){const card=el.closest('.card');if(document.fullscreenElement){document.exitFullscreen();}else if(card.requestFullscreen){card.requestFullscreen().then(()=>{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(()=>{});}).catch(()=>{});}}
-function fmt(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
-function playYT(el,id){
- const card=el.closest('.card');
- const playerBox=card.querySelector('.player');
- const ownBar=card.querySelector('.ownBar');
- if(ytPlayer){try{ytPlayer.destroy();}catch(e){}}
- if(ytTimer)clearInterval(ytTimer);
- playerBox.innerHTML="<div class='ytWrap'><div id='ytPlayerDiv'></div></div><div class='clickTop' onclick='showOwnBar()'></div><div class='clickBottomLeft' onclick='showOwnBar()'></div>";
- if(ownBar){ownBar.classList.remove('hidden');ownBar.classList.remove('hideBar');}
- if(barTimer)clearTimeout(barTimer);
- barTimer=setTimeout(()=>{if(ownBar)ownBar.classList.add('hideBar');},6000);
- ytPlayer=new YT.Player('ytPlayerDiv',{videoId:id,playerVars:{autoplay:1,controls:0,rel:0,modestbranding:1,playsinline:1,fs:0},events:{onReady:(e)=>{e.target.playVideo();ytDuration=e.target.getDuration();startYTTimer();},onStateChange:(e)=>{ytPlaying=(e.data===YT.PlayerState.PLAYING);const btn=card.querySelector('.playBtn');if(btn)btn.innerText=ytPlaying?"⏸ Pause":"▶ Play";if(ytPlaying)startYTTimer();else if(ytTimer)clearInterval(ytTimer);if(e.data===YT.PlayerState.ENDED){const allCards=[...document.querySelectorAll('.card')];const idx=allCards.indexOf(card);const nextCard=allCards[idx+1];if(nextCard){const ns=nextCard.querySelector('.shield');if(ns){ns.scrollIntoView({behavior:'smooth',block:'center'});ns.click();}}}}}});
- loadSuggest(id,card);
+const db = firebase.firestore();
+
+let allVideos = [];
+
+function getThumb(v){
+  let url = v.url || "";
+  let id = "";
+  if(url.includes("v=")) id = url.split("v=")[1].split("&")[0];
+  else if(url.includes("youtu.be/")) id = url.split("youtu.be/")[1].split("?")[0];
+  else if(url.includes("/embed/")) id = url.split("/embed/")[1].split("?")[0];
+  else if(url.includes("/shorts/")) id = url.split("/shorts/")[1].split("?")[0];
+  if(id) return "https://i.ytimg.com/vi/"+id+"/hqdefault.jpg";
+  return "";
 }
-async function loadSuggest(videoId,card){
- let box=card.querySelector('.suggestBox');
- if(!box){box=document.createElement('div');box.className='suggestBox';card.appendChild(box);}
- box.innerHTML="<small>Suggest load ho raha hai...</small>";
- try{
-  const r=await fetch("https://www.googleapis.com/youtube/v3/search?part=snippet&relatedToVideoId="+videoId+"&type=video&maxResults=8&key="+YT_KEY);
-  const d=await r.json();
-  if(!d.items||!d.items.length){box.innerHTML="<small>Suggest nahi mila</small>";return;}
-  box.innerHTML="<b style='min-width:100%'>Up Next</b>";
-  d.items.forEach(it=>{
-   const vid=it.id.videoId;if(!vid)return;
-   const div=document.createElement('div');div.className='suggestItem';
-   div.innerHTML="<img src='"+it.snippet.thumbnails.medium.url+"'><small>"+it.snippet.title.slice(0,45)+"...</small>";
-   div.onclick=()=>{
-     const fake=document.createElement('div');card.appendChild(fake);
-     playYT(fake,vid);fake.remove();
-     const b=card.querySelector('.info b');if(b)b.innerText=it.snippet.title;
-     window.scrollTo({top:card.offsetTop-70,behavior:'smooth'});
-   };
-   box.appendChild(div);
+function getEmbed(v){
+  let url = v.url || "";
+  let id = "";
+  if(url.includes("v=")) id = url.split("v=")[1].split("&")[0];
+  else if(url.includes("youtu.be/")) id = url.split("youtu.be/")[1].split("?")[0];
+  else if(url.includes("/embed/")) id = url.split("/embed/")[1].split("?")[0];
+  else if(url.includes("/shorts/")) id = url.split("/shorts/")[1].split("?")[0];
+  if(id) return "https://www.youtube.com/embed/"+id+"?autoplay=1&rel=0";
+  return url;
+}
+
+function render(list){
+  document.getElementById("loading").style.display="none";
+  let box = document.getElementById("list");
+  if(!list.length){
+    box.innerHTML = "<p style='text-align:center;color:#aaa;padding:20px'>No videos found.<br>Please add a video in Firestore.</p>";
+    return;
+  }
+  box.innerHTML = "";
+  list.forEach((v,i)=>{
+    let d = document.createElement("div");
+    d.className="video-card";
+    d.onclick = ()=> openPlayer(i);
+    d.innerHTML = `<img src="${getThumb(v)}" onerror="this.style.display='none'"><div class="video-info"><h3>${v.title||v.name||'Untitled'}</h3><p>${v.name||''} • ${v.category||''}</p></div>`;
+    box.appendChild(d);
   });
- }catch(e){box.innerHTML="<small>Suggest not loading</small>";}
 }
-function showOwnBar(){const bar=document.querySelector('.ownBar:not(.hidden)');if(!bar)return;const isHidden=bar.classList.contains('hideBar');if(!isHidden){bar.classList.add('hideBar');if(barTimer)clearTimeout(barTimer);return;}bar.classList.remove('hideBar');if(barTimer)clearTimeout(barTimer);barTimer=setTimeout(()=>{bar.classList.add('hideBar');},6000);}
-function startYTTimer(){if(ytTimer)clearInterval(ytTimer);ytTimer=setInterval(()=>{if(!ytPlayer)return;try{const cur=ytPlayer.getCurrentTime(),dur=ytPlayer.getDuration()||ytDuration;const bar=document.querySelector('.ownBar:not(.hidden) input[type=range]');const time=document.querySelector('.ownBar:not(.hidden) small');if(bar&&dur){bar.max=dur;bar.value=cur;}if(time)time.innerText=fmt(cur)+" / "+fmt(dur);}catch(e){}},500);}
-function ownPlayPause(btn){if(!ytPlayer)return;if(ytPlaying)ytPlayer.pauseVideo();else ytPlayer.playVideo();showOwnBar();}
-function ownSeek(sec){if(!ytPlayer)return;const cur=ytPlayer.getCurrentTime()||0;ytPlayer.seekTo(Math.max(0,cur+sec),true);showOwnBar();}
-function ownSeekBar(input){if(!ytPlayer)return;ytPlayer.seekTo(Number(input.value),true);showOwnBar();}
-function ownFullscreen(btn){const card=btn.closest('.card');if(document.fullscreenElement)document.exitFullscreen();else if(card.requestFullscreen){card.requestFullscreen().then(()=>{const bar=card.querySelector('.ownBar');if(bar)bar.classList.add('hideBar');});}}
-async function shareVideo(id){const v=videos.find(x=>x.id===id);const link=location.origin+location.pathname+"?v="+id;const data={title:(v?v.title:"Boxxiplayer"),text:"Boxxiplayer par dekho: "+(v?v.title:""),url:link};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(link);alert("Link copy ho gayi!");}}catch(e){}}
-function openChannel(uid,name){channelUid=uid;channelName=name;feedMode=false;sharedId=null;showPage("home");render();}
-function closeChannel(){channelUid=null;sharedId=null;history.replaceState(null,"",location.pathname);render();}
-function render(){
- $("chips").classList.toggle("hidden",feedMode||!!channelUid||!!sharedId);
- const q=($("search").value||"").toLowerCase();
- const list=videos.filter(v=>(sharedId?v.id===sharedId:(channelUid?v.uid===channelUid:(feedMode?(v.duration&&v.duration<60):(cat==="all"||v.category===cat))))&&((v.title||"").toLowerCase().includes(q)||(v.name||"").toLowerCase().includes(q)));
- $("feedTitle").classList.toggle("hidden",!feedMode&&!channelUid&&!sharedId);
- if(sharedId)$("feedTitle").innerHTML="<button class='del' onclick='closeChannel()'>← return</button> Share wali video";
- else if(channelUid)$("feedTitle").innerHTML="<button class='del' onclick='closeChannel()'>← Wapas</button> "+channelName+" ka channel";
- else if(feedMode)$("feedTitle").innerText="Feed • 1 minute se kam";
- if(!list.length){$("feed").innerHTML="<p style='padding:14px'>"+(feedMode?"this future not available on this time. Mobile se chhoti video upload karo, and see it.":"No data found...")+"</p>";return;}
- $("feed").innerHTML="";
- list.forEach(v=>{
-  const div=document.createElement("div");div.className="card";
-  const canDelete=me&&(me.uid===v.uid||me.email===ADMIN);
-  const isEmbed=v.embed||(v.url||"").includes("youtube.com/embed/");
-  const m=(v.url||"").match(/youtube\.com\/embed\/([\w-]{6,})/);
-  const safeName=(v.name||"").replace(/'/g,"");
-  let playerHtml;
-  if(m){playerHtml="<div class='player'><div class='appname'>Boxxiplayer</div><button class='fsbtn' onclick='toggleFS(this)'>
+
+function openPlayer(index){
+  let v = allVideos[index];
+  document.getElementById("pTitle").textContent = v.title||v.name||'';
+  document.getElementById("pName").textContent = v.name||'';
+  document.getElementById("playerFrame").src = getEmbed(v);
+  document.getElementById("player").style.display="flex";
+  let up = document.getElementById("upNext");
+  up.innerHTML="";
+  allVideos.forEach((x,j)=>{
+    if(j===index) return;
+    let item=document.createElement("div");
+    item.className="up-item";
+    item.onclick=()=>openPlayer(j);
+    item.innerHTML=`<img src="${getThumb(x)}"><div><b>${x.title||x.name||''}</b><p style="color:#aaa;font-size:12px">${x.name||''}</p></div>`;
+    up.appendChild(item);
+  });
+  window.scrollTo(0,0);
+}
+function closePlayer(){
+  document.getElementById("playerFrame").src="";
+  document.getElementById("player").style.display="none";
+}
+function showFeed(){
+  closePlayer();
+  window.scrollTo(0,0);
+}
+
+// Load videos from Firestore - without filter, so it works even if status is missing
+db.collection("videos").onSnapshot((snap)=>{
+  allVideos = [];
+  snap.forEach(doc=>{
+    let v = doc.data();
+    v.id = doc.id;
+    // Skip draft videos, show all others
+    if(v.status && v.status.toLowerCase()==="draft") return;
+    allVideos.push(v);
+  });
+  // Works with createdAt as number or timestamp
+  allVideos.sort((a,b)=>{
+    let ta = a.createdAt ? (a.createdAt.seconds ? a.createdAt.seconds*1000 : a.createdAt) : 0;
+    let tb = b.createdAt ? (b.createdAt.seconds ? b.createdAt.seconds*1000 : b.createdAt) : 0;
+    return tb-ta;
+  });
+  render(allVideos);
+}, (err)=>{
+  document.getElementById("loading").textContent = "Error: "+err.message+" | Please set Firestore Rules allow read: if true";
+});
+</script>
+</body>
+</html>
