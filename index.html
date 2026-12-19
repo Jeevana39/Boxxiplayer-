@@ -20,7 +20,6 @@ input,select{width:100%;padding:12px;margin:6px 0;border-radius:9px;border:1px s
 .box{padding:14px;max-width:560px;margin:auto}
 .card{margin:0 0 22px}
 video,iframe{width:100%;height:100%;background:#000;border:0;display:block}
-.player iframe{position:relative;z-index:1}
 .info{display:flex;gap:10px;padding:10px 14px}
 .avatar{width:40px;height:40px;border-radius:50%;background:#ff3b5c;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0}
 small{color:#aaa}.hidden{display:none!important}
@@ -37,6 +36,8 @@ nav button b{display:block;font-size:21px}
 .appname{position:absolute;top:8px;left:10px;background:rgba(0,0,0,.55);padding:3px 10px;border-radius:8px;font-weight:bold;font-size:14px;pointer-events:none;z-index:5}
 .fsbtn{position:absolute;top:8px;right:10px;background:rgba(0,0,0,.55);color:#fff;border:0;width:38px;height:38px;border-radius:8px;font-size:20px;z-index:6;cursor:pointer}
 .chan{cursor:pointer}
+.blockTop{position:absolute;top:0;left:0;right:0;height:48px;z-index:5;background:transparent}
+.blockLogo{position:absolute;bottom:0;right:0;width:95px;height:40px;z-index:5;background:transparent}
 </style>
 </head>
 <body>
@@ -63,20 +64,10 @@ nav button b{display:block;font-size:21px}
 <div id="uploadPage" class="box hidden">
 <h3>Video Dalo</h3>
 <div class="tabs">
-<button id="tabLink" class="main" onclick="uploadTab('link')">🔗 Link Wala</button>
-<button id="tabMobile" class="grey" onclick="uploadTab('mobile')">📱 Mobile Upload</button>
-</div>
-<div id="linkForm">
-<input id="title" placeholder="Video title">
-<select id="category">
-<option value="">Select a Category  (optional)</option>
-<option>Movie</option><option>Comedy</option><option>Gaming</option>
-<option>Music</option><option>Animation</option><option>Vlogs</option>
-</select>
-<input id="link" placeholder="Video ki link yaha chipkao">
-<button class="main" onclick="addLink()">Link Se Add Karo</button>
-</div>
-<div id="mobileForm" class="hidden">
+<button id="tabMobile" class="main" onclick="switchTab('mobile')">Mobile Upload</button>
+<button id="tabLink" class="grey" onclick="switchTab('link')">YouTube Link</button>
+</div><p></p>
+<div id="mobileForm">
 <input id="title2" placeholder="Video title">
 <select id="category2">
 <option value="">Select a Category  (optional)</option>
@@ -84,7 +75,19 @@ nav button b{display:block;font-size:21px}
 <option>Music</option><option>Animation</option><option>Vlogs</option>
 </select>
 <input id="file" type="file" accept="video/*">
-<button class="main" onclick="upload()">Mobile storage media Upload </button>
+<button class="main" onclick="upload()">Mobile storage media Upload</button>
+<p><small>Isme koi add nahi aayega.</small></p>
+</div>
+<div id="linkForm" class="hidden">
+<input id="title1" placeholder="Video title">
+<select id="category1">
+<option value="">Select a Category  (optional)</option>
+<option>Movie</option><option>Comedy</option><option>Gaming</option>
+<option>Music</option><option>Animation</option><option>Vlogs</option>
+</select>
+<input id="link" placeholder="YouTube link yahan dalo">
+<button class="main" onclick="addLink()">Video Add</button>
+<p><small>YouTube wali video me YouTube ka add aa sakta hai, usko Skip Ad se skip kar sakte ho.</small></p>
 </div>
 <p id="upMsg"></p>
 <button class="grey" onclick="showHome()">← return to main menu</button>
@@ -160,11 +163,12 @@ function openUpload(){
  if(!me){showPage("you");$("msg").innerText="first login , upload a video .";return;}
  $("upMsg").innerText="";showPage("upload");
 }
-function uploadTab(t){
- $("linkForm").classList.toggle("hidden",t!=="link");
- $("mobileForm").classList.toggle("hidden",t!=="mobile");
- $("tabLink").className=t==="link"?"main":"grey";
- $("tabMobile").className=t==="mobile"?"main":"grey";
+function switchTab(t){
+ const isMobile=t==="mobile";
+ $("mobileForm").classList.toggle("hidden",!isMobile);
+ $("linkForm").classList.toggle("hidden",isMobile);
+ $("tabMobile").className=isMobile?"main":"grey";
+ $("tabLink").className=isMobile?"grey":"main";
 }
 function showMsg(t){$("msg").innerText=t}
 function showForm(mode){
@@ -198,27 +202,9 @@ async function editName(){
  await db.collection("users").doc(me.uid).update({name:n});
  myDisplayName=n;$("myName").innerText=n;$("myAvatar").innerText=n[0].toUpperCase();
 }
-function makeEmbed(url){
- let m;
- if(m=url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{6,})/))return "https://www.youtube.com/embed/"+m[1]+"?controls=0&rel=0&modestbranding=1&playsinline=1&enablejsapi=1";
- if(m=url.match(/tiktok\.com\/.*\/video\/(\d+)/))return "https://www.tiktok.com/embed/v2/"+m[1];
- if(m=url.match(/instagram\.com\/(?:p|reel|tv)\/([\w-]+)/))return "https://www.instagram.com/p/"+m[1]+"/embed";
- if(m=url.match(/dailymotion\.com\/video\/(\w+)/))return "https://www.dailymotion.com/embed/video/"+m[1];
- if(m=url.match(/vimeo\.com\/(\d+)/))return "https://player.vimeo.com/video/"+m[1];
- if(url.includes("facebook.com")||url.includes("fb.watch"))return "https://www.facebook.com/plugins/video.php?href="+encodeURIComponent(url)+"&show_text=false";
- return url;
-}
-async function addLink(){
- const url=$("link").value.trim();
- if(!url){$("upMsg").innerText="Pehle link chipkao";return;}
- const embedUrl=makeEmbed(url);
- try{
-  await db.collection("videos").add({uid:me.uid,name:myDisplayName,title:$("title").value.trim()||"Bina naam ki video",url:embedUrl,embed:embedUrl!==url,category:$("category").value,createdAt:Date.now()});
-  $("upMsg").innerText="Video add ho gayi! 🎉";$("title").value="";$("link").value="";$("category").value="";
- }catch(e){$("upMsg").innerText="Galti: "+e.message;}
-}
 async function upload(){
  const f=$("file").files[0];if(!f){$("upMsg").innerText="Pehle video chuno";return;}
+ if(f.size>100*1024*1024){$("upMsg").innerText="Video 100 MB se badi hai, chhoti karke dalo";return;}
  $("upMsg").innerText="Upload ho raha hai, ruko...";
  const fd=new FormData();fd.append("file",f);fd.append("upload_preset",PRESET);
  try{
@@ -228,6 +214,19 @@ async function upload(){
   $("upMsg").innerText="Uploading done! 🎉";$("title2").value="";$("file").value="";$("category2").value="";
  }catch(e){$("upMsg").innerText="Galti: "+e.message;}
 }
+async function addLink(){
+ let u=$("link").value.trim();if(!u){$("upMsg").innerText="Pehle YouTube link dalo";return;}
+ let id="";
+ try{
+  if(u.includes("youtu.be/"))id=u.split("youtu.be/")[1].split(/[?&]/)[0];
+  else if(u.includes("v="))id=u.split("v=")[1].split(/[&]/)[0];
+  else if(u.includes("/shorts/"))id=u.split("/shorts/")[1].split(/[?&]/)[0];
+  else if(u.includes("/embed/"))id=u.split("/embed/")[1].split(/[?&]/)[0];
+ }catch(e){}
+ if(!id){$("upMsg").innerText="Sahi YouTube link dalo";return;}
+ await db.collection("videos").add({uid:me.uid,name:myDisplayName,title:$("title1").value.trim()||"YouTube video",url:"https://www.youtube.com/embed/"+id,embed:true,category:$("category1").value,duration:0,createdAt:Date.now()});
+ $("upMsg").innerText="Video add ho gayi! 🎉";$("title1").value="";$("link").value="";$("category1").value="";
+}
 function toggleFS(el){
  const p=el.parentElement;
  if(document.fullscreenElement){document.exitFullscreen();}
@@ -235,15 +234,9 @@ function toggleFS(el){
   p.requestFullscreen().then(()=>{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(()=>{});}).catch(()=>{});
  }
 }
+// SKIP FIX + YOUTUBE CLICK BLOCK: Shield hat jayega taaki Skip dab sake, upar/neeche block rahega taaki YouTube na khule
 function playYT(el,id){
- el.parentElement.innerHTML="<div class='appname'>Boxxiplayer</div><button class='fsbtn' onclick='toggleFS(this)'>⛶</button><iframe src='https://www.youtube.com/embed/"+id+"?autoplay=1&controls=0&rel=0&modestbranding=1&playsinline=1&enablejsapi=1' allowfullscreen allow='autoplay; fullscreen'></iframe><div class='shield' data-play='1' onclick='toggleYT(this)'><span style='display:none'>▶</span></div>";
-}
-function toggleYT(el){
- const f=el.parentElement.querySelector("iframe");
- const play=el.dataset.play!=="1";
- el.dataset.play=play?"1":"0";
- el.querySelector("span").style.display=play?"none":"flex";
- f.contentWindow.postMessage(JSON.stringify({event:"command",func:play?"playVideo":"pauseVideo",args:[]}),"*");
+ el.parentElement.innerHTML="<div class='appname'>Boxxiplayer</div><button class='fsbtn' onclick='toggleFS(this)'>⛶</button><iframe src='https://www.youtube.com/embed/"+id+"?autoplay=1&controls=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1' allowfullscreen allow='autoplay; fullscreen'></iframe><div class='blockTop'></div><div class='blockLogo'></div>";
 }
 async function shareVideo(id){
  const v=videos.find(x=>x.id===id);
@@ -276,7 +269,7 @@ function render(){
   if(m){
    playerHtml="<div class='player'><div class='appname'>Boxxiplayer</div><button class='fsbtn' onclick='toggleFS(this)'>⛶</button><img class='thumb' src='https://i.ytimg.com/vi/"+m[1]+"/hqdefault.jpg'><div class='shield' onclick=\"playYT(this,'"+m[1]+"')\"><span>▶</span></div></div>";
   }else if(isEmbed){
-   playerHtml="<div class='player'><button class='fsbtn' onclick='toggleFS(this)'>⛶</button><iframe src='"+v.url+"' allowfullscreen allow='autoplay; fullscreen'></iframe></div>";
+   playerHtml="<div class='player'><button class='fsbtn' onclick='toggleFS(this)'>⛶</button><iframe src='"+v.url+"' allowfullscreen allow='autoplay; fullscreen'></iframe><div class='blockTop'></div><div class='blockLogo'></div></div>";
   }else{
    playerHtml="<div class='player'><button class='fsbtn' onclick='toggleFS(this)'>⛶</button><video controls src='"+v.url+"'></video></div>";
   }
