@@ -30,24 +30,24 @@ nav button b{display:block;font-size:21px}
 .del{background:#333;color:#fff;border:0;border-radius:8px;padding:7px 10px;height:fit-content}
 .player{position:relative;background:#000;aspect-ratio:16/9;overflow:hidden}
 .player:fullscreen{aspect-ratio:auto;width:100%;height:100%;background:#000}
-.player:fullscreen .ytWrap{position:absolute;inset:0}
-.player:fullscreen .ytWrap iframe{width:100%;height:90%}
-.player:fullscreen .pattiTop{height:10%;min-height:50px}
-.player:fullscreen .pattiBottom{height:10%;min-height:50px}
-.player:fullscreen .clickLayer{bottom:12%}
 .player img.thumb{width:100%;height:100%;object-fit:cover;display:block}
 .shield{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .shield span{background:#ff3b5c;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px}
 .appname{position:absolute;top:8px;left:10px;background:rgba(0,0,0,.55);padding:3px 10px;border-radius:8px;font-weight:bold;font-size:14px;pointer-events:none;z-index:5}
 .fsbtn{position:absolute;top:8px;right:10px;background:rgba(0,0,0,.55);color:#fff;border:0;width:38px;height:38px;border-radius:8px;font-size:20px;z-index:6;cursor:pointer}
 .chan{cursor:pointer}
-.ytWrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000}
-.ytWrap iframe{width:100%;height:90%}
-.pattiTop{position:absolute;top:0;left:0;right:0;height:10%;min-height:44px;z-index:6;background:#0f0f0f;display:flex;align-items:center;padding:0 12px;font-weight:bold;font-size:16px}
-.pattiBottom{position:absolute;bottom:0;left:0;right:0;height:10%;min-height:44px;z-index:6;background:#0f0f0f;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 12px;font-weight:bold;font-size:16px}
-.myCtrl{background:#ff3b5c;color:#fff;border:0;border-radius:20px;padding:8px 14px;font-size:14px;font-weight:bold}
-.myCtrl2{background:#333;color:#fff;border:0;border-radius:20px;padding:8px 14px;font-size:14px;font-weight:bold}
-.clickLayer{position:absolute;top:0;left:0;right:0;bottom:12%;z-index:4;background:transparent}
+.ytWrap{position:absolute;inset:0;background:#000;display:flex;align-items:center;justify-content:center}
+.ytWrap iframe,.ytWrap #ytPlayerDiv{width:100% !important;height:95% !important}
+.ownBar{background:#111;padding:10px;display:flex;align-items:center;gap:8px}
+.ownBar button{background:#222;color:#fff;border:0;border-radius:20px;padding:8px 12px;font-size:13px;font-weight:bold}
+.ownBar button.playBtn{background:#ff3b5c}
+.ownBar input[type=range]{flex:1;accent-color:#ff3b5c}
+.ownBar small{white-space:nowrap}
+.clickTop{position:absolute;top:0;left:0;right:0;bottom:90px;z-index:5;background:transparent}
+.clickBottom{position:absolute;bottom:0;left:0;right:180px;height:90px;z-index:5;background:transparent}
+.card:fullscreen .ownBar{position:absolute;bottom:0;left:0;right:0;z-index:10;background:rgba(0,0,0,.85)}
+.card:fullscreen .ownBar.hideBar{display:none}
+.card:fullscreen .ytWrap iframe,.card:fullscreen .ytWrap #ytPlayerDiv{height:95% !important}
 </style>
 </head>
 <body>
@@ -143,6 +143,7 @@ nav button b{display:block;font-size:21px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.youtube.com/iframe_api"></script>
 <script>
 const firebaseConfig={apiKey:"AIzaSyCkl9P69bPPvkACZwwoES31PsMLjzWdtKk",authDomain:"boxxiplayer.firebaseapp.com",projectId:"boxxiplayer",storageBucket:"boxxiplayer.firebasestorage.app",messagingSenderId:"86244967411",appId:"1:86244967411:web:1e7f5c8b888c7625828886"};
 firebase.initializeApp(firebaseConfig);
@@ -152,7 +153,7 @@ const CLOUD="jr2xgkw9",PRESET="Boxxii";
 let me=null,myDisplayName="",videos=[],cat="all",feedMode=false;
 let channelUid=null,channelName="";
 let sharedId=new URLSearchParams(location.search).get("v");
-let ytTime=0,ytTimer=null,hideTimer=null;
+let ytPlayer=null,ytTimer=null,ytDuration=0,ytPlaying=false,barTimer=null;
 const $=id=>document.getElementById(id);
 
 ["all","Movie","Comedy","Gaming","Music","Animation","Vlogs"].forEach(c=>{
@@ -239,46 +240,82 @@ async function addLink(){
  $("upMsg").innerText="Video add ho gayi! 🎉";$("title1").value="";$("link").value="";$("category1").value="";
 }
 function toggleFS(el){
- const p=el.parentElement;
+ const card=el.closest('.card');
  if(document.fullscreenElement){document.exitFullscreen();}
- else if(p.requestFullscreen){
-  p.requestFullscreen().then(()=>{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(()=>{});}).catch(()=>{});
+ else if(card.requestFullscreen){
+  card.requestFullscreen().then(()=>{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(()=>{});}).catch(()=>{});
  }
 }
-// APNA PLAYBACK + FULLSCREEN 90%: Fullscreen me bhi screen 100%, video 90%, patti 10%
+function fmt(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+// KHUD KA PLAYBACK - Video 95%, Fullscreen me click par bar 6 sec
 function playYT(el,id){
- const parent=el.parentElement;
- parent.innerHTML="<div class='ytWrap'><iframe src='https://www.youtube.com/embed/"+id+"?autoplay=1&controls=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1' allowfullscreen allow='autoplay; fullscreen'></iframe></div><div class='pattiTop' id='pattiTop'>Boxxiplayer</div><div class='pattiBottom' id='pattiBottom'><button class='myCtrl2' onclick='seekYT(-10)'>⏪ 10s</button><button class='myCtrl' onclick='togglePlayYT(this)'>⏸ Pause</button><button class='myCtrl2' onclick='seekYT(10)'>10s ⏩</button></div><div class='clickLayer' onclick='showMyControls()'></div><button class='fsbtn' onclick='toggleFS(this)'>⛶</button>";
- ytTime=0;
+ const card=el.closest('.card');
+ const playerBox=card.querySelector('.player');
+ const ownBar=card.querySelector('.ownBar');
+ if(ytPlayer){try{ytPlayer.destroy();}catch(e){}}
  if(ytTimer)clearInterval(ytTimer);
- ytTimer=setInterval(()=>{ytTime++;},1000);
- showMyControls();
+ playerBox.innerHTML="<div class='ytWrap'><div id='ytPlayerDiv'></div></div><div class='clickTop' onclick='showOwnBar()'></div><div class='clickBottom' onclick='showOwnBar()'></div>";
+ if(ownBar)ownBar.classList.remove('hidden');
+ ytPlayer=new YT.Player('ytPlayerDiv',{
+  videoId:id,
+  playerVars:{autoplay:1,controls:0,rel:0,modestbranding:1,playsinline:1,fs:0},
+  events:{
+   onReady:(e)=>{e.target.playVideo();ytDuration=e.target.getDuration();startYTTimer();},
+   onStateChange:(e)=>{
+    ytPlaying=(e.data===YT.PlayerState.PLAYING);
+    const btn=card.querySelector('.playBtn');if(btn)btn.innerText=ytPlaying?"⏸ Pause":"▶ Play";
+    if(ytPlaying)startYTTimer();else if(ytTimer)clearInterval(ytTimer);
+   }
+  }
+ });
 }
-function showMyControls(){
- const t=document.getElementById('pattiTop'),b=document.getElementById('pattiBottom');
- if(t)t.style.display='flex';
- if(b)b.style.display='flex';
- if(hideTimer)clearTimeout(hideTimer);
- hideTimer=setTimeout(()=>{
-  if(t)t.style.display='none';
-  if(b)b.style.display='none';
+function showOwnBar(){
+ const bar=document.querySelector('.ownBar:not(.hidden)');
+ if(!bar)return;
+ bar.classList.remove('hideBar');
+ if(barTimer)clearTimeout(barTimer);
+ barTimer=setTimeout(()=>{
+  if(document.fullscreenElement)bar.classList.add('hideBar');
  },6000);
 }
-function getYTFrame(){return document.querySelector('.ytWrap iframe');}
-function seekYT(sec){
- ytTime=Math.max(0,ytTime+sec);
- const f=getYTFrame();
- if(f)f.contentWindow.postMessage(JSON.stringify({event:"command",func:"seekTo",args:[ytTime,true]}),"*");
- showMyControls();
+function startYTTimer(){
+ if(ytTimer)clearInterval(ytTimer);
+ ytTimer=setInterval(()=>{
+  if(!ytPlayer)return;
+  try{
+   const cur=ytPlayer.getCurrentTime(),dur=ytPlayer.getDuration()||ytDuration;
+   const bar=document.querySelector('.ownBar:not(.hidden) input[type=range]');
+   const time=document.querySelector('.ownBar:not(.hidden) small');
+   if(bar&&dur){bar.max=dur;bar.value=cur;}
+   if(time)time.innerText=fmt(cur)+" / "+fmt(dur);
+  }catch(e){}
+ },500);
 }
-function togglePlayYT(btn){
- const f=getYTFrame();if(!f)return;
- const isPause=btn.innerText.includes("Pause");
- if(f)f.contentWindow.postMessage(JSON.stringify({event:"command",func:isPause?"pauseVideo":"playVideo",args:[]}),"*");
- btn.innerText=isPause?"▶ Play":"⏸ Pause";
- if(isPause){if(ytTimer)clearInterval(ytTimer);}
- else{ytTimer=setInterval(()=>{ytTime++;},1000);}
- showMyControls();
+function ownPlayPause(btn){
+ if(!ytPlayer)return;
+ if(ytPlaying)ytPlayer.pauseVideo();else ytPlayer.playVideo();
+ showOwnBar();
+}
+function ownSeek(sec){
+ if(!ytPlayer)return;
+ const cur=ytPlayer.getCurrentTime()||0;
+ ytPlayer.seekTo(Math.max(0,cur+sec),true);
+ showOwnBar();
+}
+function ownSeekBar(input){
+ if(!ytPlayer)return;
+ ytPlayer.seekTo(Number(input.value),true);
+ showOwnBar();
+}
+function ownFullscreen(btn){
+ const card=btn.closest('.card');
+ if(document.fullscreenElement)document.exitFullscreen();
+ else if(card.requestFullscreen){
+  card.requestFullscreen().then(()=>{
+   const bar=card.querySelector('.ownBar');
+   if(bar)bar.classList.add('hideBar');
+  });
+ }
 }
 async function shareVideo(id){
  const v=videos.find(x=>x.id===id);
@@ -309,9 +346,9 @@ function render(){
   const safeName=(v.name||"").replace(/'/g,"");
   let playerHtml;
   if(m){
-   playerHtml="<div class='player'><div class='appname'>Boxxiplayer</div><button class='fsbtn' onclick='toggleFS(this)'>⛶</button><img class='thumb' src='https://i.ytimg.com/vi/"+m[1]+"/hqdefault.jpg'><div class='shield' onclick=\"playYT(this,'"+m[1]+"')\"><span>▶</span></div></div>";
+   playerHtml="<div class='player'><div class='appname'>Boxxiplayer</div><button class='fsbtn' onclick='toggleFS(this)'>⛶</button><img class='thumb' src='https://i.ytimg.com/vi/"+m[1]+"/hqdefault.jpg'><div class='shield' onclick=\"playYT(this,'"+m[1]+"')\"><span>▶</span></div></div><div class='ownBar hidden'><button onclick='ownSeek(-10)'>⏪ 10s</button><button class='playBtn' onclick='ownPlayPause(this)'>⏸ Pause</button><button onclick='ownSeek(10)'>10s ⏩</button><input type='range' min='0' max='100' value='0' oninput='ownSeekBar(this)'><small>0:00 / 0:00</small><button onclick='ownFullscreen(this)'>⛶</button></div>";
   }else if(isEmbed){
-   playerHtml="<div class='player'><div class='ytWrap'><iframe src='"+v.url+"' allowfullscreen allow='autoplay; fullscreen'></iframe></div><div class='pattiTop'>Boxxiplayer</div><div class='pattiBottom'><button class='myCtrl2' onclick='seekYT(-10)'>⏪ 10s</button><button class='myCtrl' onclick='togglePlayYT(this)'>⏸ Pause</button><button class='myCtrl2' onclick='seekYT(10)'>10s ⏩</button></div><div class='clickLayer' onclick='showMyControls()'></div><button class='fsbtn' onclick='toggleFS(this)'>⛶</button></div>";
+   playerHtml="<div class='player'><iframe src='"+v.url+"' allowfullscreen allow='autoplay; fullscreen'></iframe></div>";
   }else{
    playerHtml="<div class='player'><button class='fsbtn' onclick='toggleFS(this)'>⛶</button><video controls src='"+v.url+"'></video></div>";
   }
@@ -322,13 +359,4 @@ function render(){
    +(canDelete?"<button class='del'>Delete</button>":"")+"</div>";
   div.querySelector("b").innerText=v.title||"Bina naam ki video";
   div.querySelector("small").innerText=(v.name||"")+(v.category?" • "+v.category:"");
-  if(canDelete)div.querySelectorAll(".del")[1].onclick=async()=>{if(confirm("Are you sure you want to delete the video??"))await db.collection("videos").doc(v.id).delete();};
-  $("feed").appendChild(div);
- });
-}
-db.collection("videos").orderBy("createdAt","desc").onSnapshot(s=>{
- videos=[];s.forEach(doc=>videos.push({id:doc.id,...doc.data()}));render();
-},e=>{$("feed").innerText="Galti: "+e.message;});
-</script>
-</body>
-</html>
+  if(canDelete)div.querySelectorAll(".del")[1].onclick=async()=>{if(confirm("Are you sure you want to dele
