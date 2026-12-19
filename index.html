@@ -20,6 +20,7 @@ input,select{width:100%;padding:12px;margin:6px 0;border-radius:9px;border:1px s
 .box{padding:14px;max-width:560px;margin:auto}
 .card{margin:0 0 22px}
 video,iframe{width:100%;height:100%;background:#000;border:0;display:block}
+.player iframe{position:relative;z-index:1}
 .info{display:flex;gap:10px;padding:10px 14px}
 .avatar{width:40px;height:40px;border-radius:50%;background:#ff3b5c;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0}
 small{color:#aaa}.hidden{display:none!important}
@@ -28,13 +29,13 @@ nav button{flex:1;background:none;border:0;color:#fff;padding:8px 0;font-size:12
 nav button b{display:block;font-size:21px}
 .tabs{display:flex;gap:8px}.tabs button{flex:1}
 .del{background:#333;color:#fff;border:0;border-radius:8px;padding:7px 10px;height:fit-content}
-.player{position:relative;background:#000;aspect-ratio:16/9}
+.player{position:relative;background:#000;aspect-ratio:16/9;overflow:hidden}
 .player:fullscreen{aspect-ratio:auto;width:100%;height:100%}
 .player img.thumb{width:100%;height:100%;object-fit:cover;display:block}
-.shield{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.shield{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .shield span{background:#ff3b5c;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px}
-.appname{position:absolute;top:8px;left:10px;background:rgba(0,0,0,.55);padding:3px 10px;border-radius:8px;font-weight:bold;font-size:14px;pointer-events:none;z-index:2}
-.fsbtn{position:absolute;top:8px;right:10px;background:rgba(0,0,0,.55);color:#fff;border:0;width:38px;height:38px;border-radius:8px;font-size:20px;z-index:3;cursor:pointer}
+.appname{position:absolute;top:8px;left:10px;background:rgba(0,0,0,.55);padding:3px 10px;border-radius:8px;font-weight:bold;font-size:14px;pointer-events:none;z-index:5}
+.fsbtn{position:absolute;top:8px;right:10px;background:rgba(0,0,0,.55);color:#fff;border:0;width:38px;height:38px;border-radius:8px;font-size:20px;z-index:6;cursor:pointer}
 .chan{cursor:pointer}
 </style>
 </head>
