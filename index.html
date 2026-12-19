@@ -18,7 +18,7 @@ button.main{background:#ff3b5c;color:#fff;border:0;padding:12px 14px;border-radi
 button.grey{background:#333;color:#fff;border:0;padding:12px 14px;border-radius:9px;font-size:16px;width:100%}
 input,select{width:100%;padding:12px;margin:6px 0;border-radius:9px;border:1px solid #444;background:#1a1a1a;color:#fff;font-size:16px}
 .box{padding:14px;max-width:560px;margin:auto}
-.card{margin:0 0 22px}
+.card{margin:0 0 22px;position:relative}
 video,iframe{width:100%;height:100%;background:#000;border:0;display:block}
 .info{display:flex;gap:10px;padding:10px 14px}
 .avatar{width:40px;height:40px;border-radius:50%;background:#ff3b5c;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0}
@@ -37,17 +37,24 @@ nav button b{display:block;font-size:21px}
 .fsbtn{position:absolute;top:8px;right:10px;background:rgba(0,0,0,.55);color:#fff;border:0;width:38px;height:38px;border-radius:8px;font-size:20px;z-index:6;cursor:pointer}
 .chan{cursor:pointer}
 .ytWrap{position:absolute;inset:0;background:#000;display:flex;align-items:center;justify-content:center}
-.ytWrap iframe,.ytWrap #ytPlayerDiv{width:100% !important;height:95% !important}
-.ownBar{background:#111;padding:10px;display:flex;align-items:center;gap:8px}
-.ownBar button{background:#222;color:#fff;border:0;border-radius:20px;padding:8px 12px;font-size:13px;font-weight:bold}
+.ytWrap iframe,.ytWrap #ytPlayerDiv{width:100% !important;height:95% !important;transition:height .3s}
+.ownBar{background:#111;padding:14px 10px;display:flex;align-items:center;gap:8px;min-height:64px}
+.ownBar button{background:#222;color:#fff;border:0;border-radius:20px;padding:10px 14px;font-size:13px;font-weight:bold}
 .ownBar button.playBtn{background:#ff3b5c}
 .ownBar input[type=range]{flex:1;accent-color:#ff3b5c}
 .ownBar small{white-space:nowrap}
+.ownBar.hideBar{display:none}
 .clickTop{position:absolute;top:0;left:0;right:0;bottom:90px;z-index:5;background:transparent}
 .clickBottom{position:absolute;bottom:0;left:0;right:180px;height:90px;z-index:5;background:transparent}
+.coverTop{position:absolute;top:0;left:0;right:0;height:110px;z-index:6;background:#000;display:none;align-items:center;padding:0 12px;font-weight:bold;font-size:16px}
+.coverBottom{position:absolute;bottom:0;left:0;right:0;height:110px;z-index:6;background:#000;display:none;align-items:center;justify-content:center;font-weight:bold;font-size:16px}
+.player.playingCover .coverTop{display:flex}
+.player.playingCover .coverBottom{display:flex}
+.card.barHidden .player{aspect-ratio:16/11}
+.card.barHidden .ytWrap iframe,.card.barHidden .ytWrap #ytPlayerDiv{height:100% !important}
 .card:fullscreen .ownBar{position:absolute;bottom:0;left:0;right:0;z-index:10;background:rgba(0,0,0,.85)}
-.card:fullscreen .ownBar.hideBar{display:none}
 .card:fullscreen .ytWrap iframe,.card:fullscreen .ytWrap #ytPlayerDiv{height:95% !important}
+.card:fullscreen.barHidden .ytWrap iframe,.card:fullscreen.barHidden .ytWrap #ytPlayerDiv{height:100% !important}
 </style>
 </head>
 <body>
@@ -247,15 +254,26 @@ function toggleFS(el){
  }
 }
 function fmt(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
-// KHUD KA PLAYBACK - Video 95%, Fullscreen me click par bar 6 sec
+// KHUD KA PLAYBACK + MOTI PATTI 110px - Click par patti aayegi, 6 sec baad hategi, video badi hogi
 function playYT(el,id){
  const card=el.closest('.card');
  const playerBox=card.querySelector('.player');
  const ownBar=card.querySelector('.ownBar');
  if(ytPlayer){try{ytPlayer.destroy();}catch(e){}}
  if(ytTimer)clearInterval(ytTimer);
- playerBox.innerHTML="<div class='ytWrap'><div id='ytPlayerDiv'></div></div><div class='clickTop' onclick='showOwnBar()'></div><div class='clickBottom' onclick='showOwnBar()'></div>";
- if(ownBar)ownBar.classList.remove('hidden');
+ playerBox.innerHTML="<div class='ytWrap'><div id='ytPlayerDiv'></div></div><div class='coverTop'>Boxxiplayer</div><div class='coverBottom'>Boxxiplayer</div><div class='clickTop' onclick='showOwnBar()'></div><div class='clickBottom' onclick='showOwnBar()'></div>";
+ if(ownBar){
+  ownBar.classList.remove('hidden');
+  ownBar.classList.remove('hideBar');
+ }
+ card.classList.remove('barHidden');
+ playerBox.classList.add('playingCover');
+ if(barTimer)clearTimeout(barTimer);
+ barTimer=setTimeout(()=>{
+  if(ownBar)ownBar.classList.add('hideBar');
+  card.classList.add('barHidden');
+  playerBox.classList.remove('playingCover');
+ },6000);
  ytPlayer=new YT.Player('ytPlayerDiv',{
   videoId:id,
   playerVars:{autoplay:1,controls:0,rel:0,modestbranding:1,playsinline:1,fs:0},
@@ -271,11 +289,25 @@ function playYT(el,id){
 }
 function showOwnBar(){
  const bar=document.querySelector('.ownBar:not(.hidden)');
- if(!bar)return;
+ const card=bar?bar.closest('.card'):document.querySelector('.card');
+ const player=card?card.querySelector('.player'):null;
+ if(!bar||!card)return;
+ const isHidden=bar.classList.contains('hideBar');
+ if(!isHidden){
+  bar.classList.add('hideBar');
+  card.classList.add('barHidden');
+  if(player)player.classList.remove('playingCover');
+  if(barTimer)clearTimeout(barTimer);
+  return;
+ }
  bar.classList.remove('hideBar');
+ card.classList.remove('barHidden');
+ if(player)player.classList.add('playingCover');
  if(barTimer)clearTimeout(barTimer);
  barTimer=setTimeout(()=>{
-  if(document.fullscreenElement)bar.classList.add('hideBar');
+  bar.classList.add('hideBar');
+  card.classList.add('barHidden');
+  if(player)player.classList.remove('playingCover');
  },6000);
 }
 function startYTTimer(){
@@ -343,20 +375,4 @@ function render(){
   const canDelete=me&&(me.uid===v.uid||me.email===ADMIN);
   const isEmbed=v.embed||(v.url||"").includes("youtube.com/embed/");
   const m=(v.url||"").match(/youtube\.com\/embed\/([\w-]{6,})/);
-  const safeName=(v.name||"").replace(/'/g,"");
-  let playerHtml;
-  if(m){
-   playerHtml="<div class='player'><div class='appname'>Boxxiplayer</div><button class='fsbtn' onclick='toggleFS(this)'>⛶</button><img class='thumb' src='https://i.ytimg.com/vi/"+m[1]+"/hqdefault.jpg'><div class='shield' onclick=\"playYT(this,'"+m[1]+"')\"><span>▶</span></div></div><div class='ownBar hidden'><button onclick='ownSeek(-10)'>⏪ 10s</button><button class='playBtn' onclick='ownPlayPause(this)'>⏸ Pause</button><button onclick='ownSeek(10)'>10s ⏩</button><input type='range' min='0' max='100' value='0' oninput='ownSeekBar(this)'><small>0:00 / 0:00</small><button onclick='ownFullscreen(this)'>⛶</button></div>";
-  }else if(isEmbed){
-   playerHtml="<div class='player'><iframe src='"+v.url+"' allowfullscreen allow='autoplay; fullscreen'></iframe></div>";
-  }else{
-   playerHtml="<div class='player'><button class='fsbtn' onclick='toggleFS(this)'>⛶</button><video controls src='"+v.url+"'></video></div>";
-  }
-  div.innerHTML=playerHtml
-   +"<div class='info'><div class='avatar chan' onclick=\"openChannel('"+v.uid+"','"+safeName+"')\">"+((v.name||"?")[0].toUpperCase())+"</div>"
-   +"<div style='flex:1'><b></b><br><small class='chan' onclick=\"openChannel('"+v.uid+"','"+safeName+"')\"></small></div>"
-   +"<button class='del' onclick=\"shareVideo('"+v.id+"')\">↗ Share</button>"
-   +(canDelete?"<button class='del'>Delete</button>":"")+"</div>";
-  div.querySelector("b").innerText=v.title||"Bina naam ki video";
-  div.querySelector("small").innerText=(v.name||"")+(v.category?" • "+v.category:"");
-  if(canDelete)div.querySelectorAll(".del")[1].onclick=async()=>{if(confirm("Are you sure you want to dele
+  cons
