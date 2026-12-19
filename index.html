@@ -61,7 +61,6 @@ nav button.active{color:red;font-weight:700}
 <div id="upNext"></div>
 </div>
 
-<!-- Upload Modal -->
 <div class="modal" id="uploadModal">
 <div class="modal-box">
 <h2>Upload Video</h2>
@@ -74,7 +73,6 @@ nav button.active{color:red;font-weight:700}
 </div>
 </div>
 
-<!-- Account Modal -->
 <div class="modal" id="accountModal">
 <div class="modal-box">
 <h2>My Account</h2>
@@ -96,12 +94,12 @@ nav button.active{color:red;font-weight:700}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 const firebaseConfig = {
-  apiKey: "PASTE_HERE",
-  authDomain: "PASTE_HERE",
-  projectId: "PASTE_HERE",
-  storageBucket: "PASTE_HERE",
-  messagingSenderId: "PASTE_HERE",
-  appId: "PASTE_HERE"
+  apiKey: "AIzaSyCkl9P69bPPvkACZwwoES31PsMLjzWdtKk",
+  authDomain: "boxxiplayer.firebaseapp.com",
+  projectId: "boxxiplayer",
+  storageBucket: "boxxiplayer.firebasestorage.app",
+  messagingSenderId: "86244967411",
+  appId: "1:86244967411:web:1e7f5c8b888c7625828886"
 };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
@@ -109,10 +107,9 @@ const auth = firebase.auth();
 let allVideos = [];
 let currentUser = null;
 
-// LOGIN
 function googleLogin(){
   const provider = new firebase.auth.GoogleAuthProvider();
-  auth.signInWithPopup(provider).catch(e=>alert(e.message));
+  auth.signInWithRedirect(provider);
 }
 function logout(){ auth.signOut(); closeAccount(); }
 auth.onAuthStateChanged(user=>{
@@ -129,7 +126,6 @@ auth.onAuthStateChanged(user=>{
 function openAccount(){ document.getElementById("accountModal").style.display="flex"; }
 function closeAccount(){ document.getElementById("accountModal").style.display="none"; }
 
-// UPLOAD
 function openUpload(){
   if(!currentUser){ alert("Please login first to upload"); googleLogin(); return; }
   document.getElementById("uploadModal").style.display="flex";
@@ -153,7 +149,6 @@ async function uploadVideo(){
   }catch(e){ document.getElementById("uploadMsg").textContent="Error: "+e.message; }
 }
 
-// VIDEO LIST
 function getThumb(v){
   let url = v.url || ""; let id = "";
   if(url.includes("v=")) id = url.split("v=")[1].split("&")[0];
